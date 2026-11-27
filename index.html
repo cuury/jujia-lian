@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>居家练 · 健身 Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Barlow+Condensed:wght@600;700&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 有劲但不吵，像墙上的训练计时器，大字、少话、一眼能看清
    IDEA: 健身房的间歇计时牌 + 会动的火柴人示范卡
@@ -99,6 +99,11 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
 .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}
 .mini div{background:var(--soft);border-radius:12px;padding:6px;text-align:center;font-size:12px}.mini .fb{height:56px}
 @media(max-width:600px){.sheet{align-items:flex-end;padding:0}.sheet>div{border-radius:24px 24px 0 0}.bigfig{padding:12px 18%}}
+/* sound panel */
+.sndp{position:absolute;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:14px;z-index:3}
+.sndp>div{background:#fff;border-radius:22px;padding:20px;width:min(440px,100%);max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.sndp h3{margin:0;font-size:20px}.sndp label{display:flex;flex-direction:column;gap:6px;font-weight:500}.sndp select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid #e3e6ea;background:#f7f8fa;min-height:44px}
+.sndp input[type=range]{width:100%;accent-color:#2f9e44;height:32px}.sndp .sr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 /* 3D + muscles */
 .v3{position:relative;touch-action:none;cursor:grab}.v3 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 .tg{display:flex;flex-wrap:wrap;gap:6px;justify-content:inherit}.tg span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}.tg .m{background:#d8322a;color:#fff;font-weight:700}.tg .s{background:#ffd9d3;color:#8a1c12;font-weight:500}
@@ -142,11 +147,55 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
 @media(max-width:860px){.hero,.cust{grid-template-columns:1fr}}
 @media(max-width:520px){.today{grid-template-columns:1fr}.today .figbox{height:150px;order:-1}.stat .num{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+
+/* ===== 童趣主题 ===== */
+:root{--bg:light-dark(#fff6e6,#1a1924);--card:light-dark(#fff,#23222e);--line:light-dark(#f1e3cc,#34323f);--soft:light-dark(#fff0d9,#2b2a37);--coral:#ff6a3d;--sun:#ffc93c;--sky:#4cb8ff;--grape:#9b6bff}
+body{background-image:radial-gradient(light-dark(#ffe2b8,#2c2a38) 1.3px,transparent 1.4px);background-size:22px 22px}
+h1,h2,.brand,.card h3,.pl-name,.done h1,.today h1,.lvcard b.lv,.sheet h2,.ex b{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;letter-spacing:.03em}
+.num{font-family:"Baloo 2","Barlow Condensed",sans-serif;font-weight:800}
+.brand{display:flex;align-items:center;gap:6px;font-size:26px}.brand svg{width:40px;height:40px}
+.top{background:light-dark(#fff6e6ee,#1a1924ee);backdrop-filter:blur(6px)}
+nav{background:var(--card);border:2px solid var(--line)}nav button[aria-current=true]{background:var(--sun);color:#3b2600;box-shadow:0 3px 0 #e0a800}
+.stars{display:flex;align-items:center;gap:6px;background:var(--sun);color:#3b2600;border-radius:999px;padding:0 14px 0 8px;font-weight:800;box-shadow:0 3px 0 #e0a800;min-height:40px}.stars svg{width:24px;height:24px}
+.card,.ex,.week,.panel{border:3px solid var(--line);border-radius:26px;box-shadow:0 6px 0 light-dark(#f3dfc0,#111)}
+.card:hover,.ex:hover{transform:translateY(-3px) rotate(-.5deg)}
+.card .strip{background:var(--pc,var(--soft));border-radius:18px}
+.go{box-shadow:0 5px 0 #0000002e;transition:transform .1s}.go:active{transform:translateY(3px);box-shadow:0 2px 0 #0000002e}
+.today{background:linear-gradient(135deg,#ff8a3d,#ff4f6d);border-radius:30px;box-shadow:0 8px 0 #d93a55}
+.mascot{animation:bob 1.6s ease-in-out infinite;transform-origin:50% 100%;overflow:visible}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-3deg)}}
+.greet{display:flex;align-items:flex-end;gap:10px}.greet .mascot{width:76px;height:82px;flex:none}
+.bubble{position:relative;background:var(--soft);border-radius:18px;padding:10px 14px;font-weight:500;font-size:15px}.bubble:after{content:"";position:absolute;left:-8px;bottom:14px;border:8px solid transparent;border-right-color:var(--soft);border-left:0}
+.nick{display:inline-block;font-family:"ZCOOL KuaiLe",sans-serif;color:var(--grape);font-size:15px}
+.ex .nick{display:block;font-size:14px}
+.lvcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(135deg,#fff1c2,#ffd9e4);color:#3b2600;border-radius:26px;padding:18px;margin:16px 0;border:3px solid #ffe08a}
+.lvcard .mascot{width:96px;height:104px}.lvcard b.lv{font-size:28px;display:block}.lvbar{height:16px;border-radius:999px;background:#ffffffaa;overflow:hidden;margin:8px 0 4px}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb800,#ff6a3d);border-radius:999px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.badge{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:10px 6px;text-align:center;font-size:13px}.badge svg{width:72px;height:72px;display:block;margin:0 auto 4px}.badge b{display:block;font-size:14px}.badge span{color:var(--mute);font-size:12px}
+.badge.off svg{filter:grayscale(1);opacity:.3}.badge.off b{color:var(--mute)}
+.badge.new{animation:wig .6s ease-in-out 3}@keyframes wig{25%{transform:rotate(-6deg) scale(1.08)}75%{transform:rotate(6deg) scale(1.08)}}
+.cd{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:800 min(34vw,240px)/1 "Baloo 2","ZCOOL KuaiLe",sans-serif;color:var(--ph);-webkit-text-stroke:6px #fff;paint-order:stroke;text-shadow:0 10px 0 #0000001f;animation:pop .95s ease-out forwards;z-index:2}
+.cd.w{font-size:min(20vw,120px);font-family:"ZCOOL KuaiLe",sans-serif}
+@keyframes pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.05);opacity:0}}
+.cheer{position:absolute;right:12px;top:12px;display:flex;align-items:flex-start;gap:6px;max-width:62%;z-index:2;animation:pop2 .4s ease-out}.cheer .mascot{width:54px;height:58px;flex:none}.cheer .bubble{background:#fff7d6;color:#3b2600;font-family:"ZCOOL KuaiLe",sans-serif;font-size:18px;box-shadow:0 3px 0 #f0d88a}.cheer .bubble:after{left:auto;right:-8px;top:14px;bottom:auto;border:8px solid transparent;border-left-color:#fff7d6;border-right:0}
+.cheer{flex-direction:row-reverse}
+@keyframes pop2{from{transform:scale(.6);opacity:0}}
+.reps i{background-image:repeating-linear-gradient(45deg,#ffffff55 0 10px,transparent 10px 20px);background-size:28px 28px;animation:stripe .8s linear infinite}
+@keyframes stripe{to{background-position:28px 0}}
+.player{--go:#5fd068;background:#fff8ea}.pl-figwrap{border:3px solid #ffe7b8;box-shadow:0 6px 0 #f6dfb2}.pl-name{font-size:clamp(30px,4vw,44px)}
+.cb.play{box-shadow:0 6px 0 #000}.cb{box-shadow:0 4px 0 #e9dcc4}
+.done{overflow:auto;justify-content:flex-start;padding:16px 20px 30px}.done>*{flex:none}.done .mascot{width:120px;height:130px}.done h1{font-size:clamp(38px,7vw,60px);margin:0}.earn{display:flex;align-items:center;gap:8px;font:800 34px "Baloo 2";color:#e09a00}.earn svg{width:40px;height:40px}
+.newb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.newb .badge{width:110px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.sndp [aria-pressed=false]{opacity:.5;text-decoration:line-through}
+@media(max-width:600px){#pl-fs{display:none}.brand{font-size:22px}.brand svg{width:32px;height:32px}.stars{min-height:36px}.lvcard{grid-template-columns:1fr;text-align:center}.lvcard .mascot{margin:auto}.cheer .bubble{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.mascot,.reps i,.badge.new,.cd,.cheer{animation:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">居家<b>练</b></div>
+  <div class="brand"><span id="brandm"></span>居家<b>练</b></div>
+  <button class="stars" id="stars" data-v="log" aria-label="我的星星"></button>
   <nav id="tabs">
     <button data-v="plans" aria-current="true">训练计划</button>
     <button data-v="lib">动作库</button>
@@ -181,7 +230,11 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
     </div>
   </section>
   <section id="v-log" hidden>
-    <h1>打卡记录</h1>
+    <h1>我的成长</h1>
+    <div class="lvcard" id="lvcard"></div>
+    <h2>贴纸墙</h2>
+    <div class="badges" id="badges"></div>
+    <h2>打卡记录</h2>
     <div class="stats" id="l-stats" style="margin:18px 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div>
     <div class="step" style="max-width:420px"><span>每周目标</span><span class="ctl"><button class="ib" data-goal="-1">−</button><span class="num" id="goal"></span><button class="ib" data-goal="1">+</button></span></div>
     <h2>最近 4 周</h2>
@@ -192,17 +245,18 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
   </section>
 </main>
 
+<canvas id="confetti" hidden></canvas>
 <div class="sheet" id="sheet" hidden><div id="sheet-in"></div></div>
 
 <div class="player" id="player" hidden>
   <div class="pl-top">
     <button class="tb" id="pl-end" aria-label="结束">✕</button>
     <div class="t"><span id="pl-idx"></span><b id="pl-name"></b></div>
-    <button class="tb" id="pl-xr" aria-pressed="false">透视</button><button class="tb" id="pl-mus">音乐·动感</button><button class="tb" id="pl-voice" aria-pressed="true">语音</button><button class="tb" id="pl-fs">全屏</button>
+    <button class="tb" id="pl-xr" aria-pressed="false">透视</button><button class="tb" id="pl-snd">声音</button><button class="tb" id="pl-fs">全屏</button>
   </div>
   <div class="pl-seg" id="pl-seg"></div>
   <div class="pl-main" id="pl-main">
-    <div class="pl-figwrap"><div class="pl-fig v3" id="pl-fig"></div><div class="pl-map" id="pl-map"></div><div class="hint">拖动可旋转 · 模型 Ray Body And Fur © ChamberSu1996 · CC BY 4.0</div></div>
+    <div class="pl-figwrap"><div class="pl-fig v3" id="pl-fig"></div><div class="cheer" id="pl-cheer" hidden></div><div class="pl-map" id="pl-map"></div><div class="hint">拖动可旋转 · 模型 Ray Body And Fur © ChamberSu1996 · CC BY 4.0</div></div>
     <div class="pl-info">
       <div class="ph" id="pl-ph"></div>
       <div class="tg" id="pl-tg"></div>
@@ -218,6 +272,17 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
     <button class="cb" id="pl-next-b" aria-label="下一个"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
   </div>
   <div class="done" id="pl-done" hidden></div>
+  <div class="sndp" id="sndp" hidden><div>
+    <h3>声音设置</h3>
+    <div class="sr"><button class="ghost" id="pl-mus">音乐·动感</button><button class="ghost" id="pl-voice" aria-pressed="true">语音播报</button></div>
+    <label>语音声音<select id="s-voice"></select></label>
+    <div class="sr"><button class="ghost" id="s-test">试听语音</button><span class="small mute" id="s-vinfo"></span></div>
+    <label>语速 <b id="s-rate-v"></b><input type="range" id="s-rate" min="0.7" max="1.3" step="0.05"></label>
+    <label>音乐音量 <b id="s-mvol-v"></b><input type="range" id="s-mvol" min="0" max="1" step="0.05"></label>
+    <label>提示音音量 <b id="s-bvol-v"></b><input type="range" id="s-bvol" min="0" max="1" step="0.05"></label>
+    <p class="small mute">iPhone 侧面静音键打开时听不到声音。想要更自然的中文语音：设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载带「增强」或「优化」的婷婷等声音，再回到这里选择。</p>
+    <button class="go dark" id="s-close">完成</button>
+  </div></div>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"}}</script>
@@ -592,10 +657,10 @@ function renderPlans(){
   const rec=PLANS[(new Date().getDay()+(doneToday?1:0))%PLANS.length];
   const rp=getPlan(rec.id);
   $('#hero').innerHTML=`<div class="today"><div><div class="tag">${doneToday?`今天已练 ${doneToday} 分钟，再来一组？`:'今日推荐'}</div><h1>${esc(rp.name)}</h1><div class="meta">约 ${mins(rp)} 分钟 · ${rp.ids.length} 个动作 × ${rp.rounds} 轮</div><button class="go" data-start="${rp.id}">开始跟练</button> <button class="go" style="background:#ffffff26;color:#fff;box-shadow:none" data-open="${rp.id}">看详情</button></div><div class="figbox v3" id="hero3" data-id="${rp.ids[0]}"></div></div>
-  <div class="week"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>本周</b><span class="small mute">目标 ${goal} 次</span></div>
+  <div class="week"><div class="greet">${mascot('happy')}<div class="bubble">${GREET()}</div></div><div style="display:flex;justify-content:space-between;align-items:baseline"><b>本周</b><span class="small mute">目标 ${goal} 次</span></div>
   <div class="wk">${wd.map((d,i)=>{const k=ymd(d),on=logs.some(l=>l.d===k);return `<div class="${on?'on':''} ${k===today?'td':''}"><span>${'一二三四五六日'[i]}</span><i>${d.getDate()}</i></div>`}).join('')}</div>
   <div class="stats"><div class="stat"><div class="num">${new Set(wl.map(l=>l.d)).size}</div><span>练习天数</span></div><div class="stat"><div class="num">${wl.reduce((a,l)=>a+l.min,0)}</div><span>本周分钟</span></div><div class="stat"><div class="num">${streak()}</div><span>连续天数</span></div></div></div>`;
-  $('#plans').innerHTML=allPlans().map(x=>{const p=getPlan(x.id);return `<button class="card" data-open="${esc(p.id)}"><div class="strip">${p.ids.slice(0,4).map(i=>`<div>${fig(i)}</div>`).join('')}</div><h3>${esc(p.name)}${p.mine?'<span class="mine">我的</span>':''}</h3><p>${esc(p.desc||'')}</p><div class="pill"><span><b class="num" style="font-size:18px">${mins(p)}</b> 分钟</span><span>${p.ids.length} 个动作 × ${p.rounds} 轮</span>${p.lvl?`<span class="lvl">${lvl(p.lvl)}</span>`:''}</div></button>`}).join('');
+  $('#plans').innerHTML=allPlans().map((x,pi)=>{const p=getPlan(x.id);return `<button class="card" style="--pc:${['#ffe1d6','#fff1c2','#d9f0ff','#e8e0ff','#d8f5ec','#ffe0ef','#e9f5d0'][pi%7]}" data-open="${esc(p.id)}"><div class="strip">${p.ids.slice(0,4).map(i=>`<div>${fig(i)}</div>`).join('')}</div><h3>${esc(p.name)}${p.mine?'<span class="mine">我的</span>':''}</h3><p>${esc(p.desc||'')}</p><div class="pill"><span><b class="num" style="font-size:18px">${mins(p)}</b> 分钟</span><span>${p.ids.length} 个动作 × ${p.rounds} 轮</span>${p.lvl?`<span class="lvl">${lvl(p.lvl)}</span>`:''}</div></button>`}).join('');
   heroMount();
 }
 function openPlan(id){
@@ -616,7 +681,7 @@ function planMap(p){const c={};p.ids.forEach(i=>{E[i].m.forEach(k=>c[k]=(c[k]||0
 let cat='全部';
 function renderLib(){
   $('#cats').innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-cat="${c}">${c}</button>`).join('');
-  $('#lib').innerHTML=EX.filter(e=>cat==='全部'||e.c===cat).map(e=>`<button class="ex" data-ex-open="${e.id}"><div class="fb">${fig(e.id)}</div><b>${e.n}</b><span class="tgx">${e.m.map(k=>MU[k]).join(' · ')}</span></button>`).join('');
+  $('#lib').innerHTML=EX.filter(e=>cat==='全部'||e.c===cat).map(e=>`<button class="ex" data-ex-open="${e.id}"><div class="fb">${fig(e.id)}</div><b>${e.n}</b>${nick(e.id)}<span class="tgx">${e.m.map(k=>MU[k]).join(' · ')}</span></button>`).join('');
 }
 function openEx(id){const e=E[id];sheet(`<button class="x" data-close aria-label="关闭">×</button><h2>${e.n}</h2><span class="mute">${e.c}</span><div class="exd"><div class="v3" id="ex3"></div><div class="side">${bodyMap(e)}<div class="tg">${tags(e)}</div></div></div><p>${e.cue}</p><div class="btns"><button class="go dark" data-single="${id}">单练 1 分钟</button><button class="ghost" data-add="${id}">加入自定义</button></div><p class="small mute">拖动人物可旋转查看，双击回到默认角度。</p>`);show3D($('#ex3'),id)}
 
@@ -647,57 +712,63 @@ function renderLog(){
 
 // ---------- 跟练播放器 ----------
 const S={};let timer=null,actx=null,wake=null,voiceOn=store.get('voice',true);
-function beep(f=880,d=.12){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
-let zh=null;function pickVoice(){try{zh=speechSynthesis.getVoices().find(v=>/^zh(-|_)?(CN|Hans)?/i.test(v.lang))||null}catch(e){}}
-function say(t){if(!voiceOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zh)u.voice=zh;u.rate=1.05;u.onstart=()=>MUS.duckOn(true);u.onend=u.onerror=()=>MUS.duckOn(false);speechSynthesis.speak(u)}catch(e){}}
+function beep(f=880,d=.12){try{if(!actx)return;const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16*SND.beep,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d+.08);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.1)}catch(e){}}
+const SND={vname:store.get('vname',''),rate:store.get('vrate',1),mvol:store.get('mvol',.5),beep:store.get('bvol',.8)};
+const BAD=/Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Albert|Fred|Junior|Kathy|Ralph|Bad News|奶奶|爷爷/i;
+let zh=null,zhList=[];
+function vScore(v){let s=0;if(/^zh[-_]CN/i.test(v.lang))s+=4;else if(/^zh/i.test(v.lang))s+=1;if(/Tingting|Ting-Ting|婷婷|Lili|莉莉|Yu-shu|语舒|Xiaoxiao|晓晓|Yunxi|Google 普通话|Meijia|美佳/i.test(v.name))s+=3;if(/Premium|Enhanced|高级|增强|Natural|Neural|Online/i.test(v.name))s+=3;if(BAD.test(v.name))s-=20;if(v.localService===false)s+=.5;return s}
+function pickVoice(){try{zhList=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a));zh=zhList.find(v=>v.name===SND.vname)||zhList[0]||null}catch(e){}}
+function say(t){if(!voiceOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zh)u.voice=zh;u.rate=SND.rate;u.pitch=1;u.onstart=()=>MUS.duckOn(true);u.onend=u.onerror=()=>MUS.duckOn(false);speechSynthesis.speak(u)}catch(e){}}
 // ---------- 背景音乐（实时合成） ----------
 const MUS={styles:['动感','轻松','关'],style:store.get('mstyle',0),ph:'prep',run:false,step:0,next:0,iv:null,noise:null,
   get on(){return this.style<2},
-  init(){if(!actx||this.out)return;const c=actx;this.out=c.createGain();this.out.gain.value=.0;this.duck=c.createGain();this.duck.gain.value=1;this.out.connect(this.duck).connect(c.destination);
+  lv(){return .55*SND.mvol},
+  init(){if(!actx||this.out)return;const c=actx;this.out=c.createGain();this.out.gain.value=.0;this.duck=c.createGain();this.duck.gain.value=1;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=110;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const cp=c.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=4;cp.attack.value=.005;cp.release.value=.2;this.out.connect(hp).connect(lp).connect(cp).connect(this.duck).connect(c.destination);
     const n=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n},
-  start(){if(!actx)return;this.init();this.run=true;this.step=0;this.next=actx.currentTime+.1;this.fade(this.on?.32:0,.6);clearInterval(this.iv);this.iv=setInterval(()=>this.sched(),25)},
+  start(){if(!actx)return;this.init();this.run=true;this.step=0;this.next=actx.currentTime+.1;this.fade(this.on?this.lv():0,.6);clearInterval(this.iv);this.iv=setInterval(()=>this.sched(),25)},
   stop(){this.run=false;clearInterval(this.iv);this.iv=null;if(this.out)this.fade(0,.4)},
-  pause(p){if(!this.out)return;if(p){this.run=false;clearInterval(this.iv);this.fade(0,.2)}else{this.run=true;this.next=actx.currentTime+.08;this.fade(this.on?.32:0,.3);clearInterval(this.iv);this.iv=setInterval(()=>this.sched(),25)}},
+  pause(p){if(!this.out)return;if(p){this.run=false;clearInterval(this.iv);this.fade(0,.2)}else{this.run=true;this.next=actx.currentTime+.08;this.fade(this.on?this.lv():0,.3);clearInterval(this.iv);this.iv=setInterval(()=>this.sched(),25)}},
   fade(v,t){try{const g=this.out.gain,now=actx.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(v,now+t)}catch(e){}},
   duckOn(on){if(!this.duck)return;try{const g=this.duck.gain,now=actx.currentTime;g.cancelScheduledValues(now);g.setTargetAtTime(on?.3:1,now,.08)}catch(e){}},
-  cycle(){this.style=(this.style+1)%3;store.set('mstyle',this.style);if(this.out)this.fade(this.on?.32:0,.3);return this.styles[this.style]},
+  cycle(){this.style=(this.style+1)%3;store.set('mstyle',this.style);if(this.out)this.fade(this.on?this.lv():0,.3);return this.styles[this.style]},
   bpm(){const s=this.style,p=this.ph;return s===0?(p==='work'?128:p==='rest'?92:110):(p==='work'?100:80)},
   sched(){if(!this.run||!this.on)return;const c=actx,sp=60/this.bpm()/4;if(this.next<c.currentTime-.05)this.next=c.currentTime+.05;while(this.next<c.currentTime+.15){this.play(this.step,this.next,sp);this.next+=sp;this.step=(this.step+1)%64}},
   // 和弦：Am F C G
   CH:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],
   hz:m=>440*2**((m-69)/12),
   tone(type,f,t,dur,vol,cut=3000,atk=.005){const c=actx,o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(fl).connect(g).connect(this.out);o.start(t);o.stop(t+dur+.05)},
-  kick(t,v=1){const c=actx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(this.out);o.start(t);o.stop(t+.3)},
+  kick(t,v=1){v*=.6;const c=actx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(95,t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(this.out);o.start(t);o.stop(t+.3)},
   nz(t,dur,vol,type,f){const c=actx,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(this.out);s.start(t);s.stop(t+dur+.02)},
   play(st,t,sp){
     const ch=this.CH[Math.floor(st/16)%4],b=st%16,p=this.ph,H=this.hz;
     if(this.style===0){
       if(p==='work'){
-        if(b%4===0)this.kick(t,.9);
-        if(b%4===2)this.nz(t,.05,.22,'highpass',7000);
-        if(b===4||b===12)this.nz(t,.14,.32,'bandpass',1800);
-        if(b%2===1)this.tone('sawtooth',H(ch[0]-12),t,sp*1.6,.16,700);
-        if(b%2===0)this.tone('square',H(ch[(b/2)%3]+12),t,sp*1.2,.035,2600);
+        if(b%4===0)this.kick(t,.8);
+        if(b%4===2)this.nz(t,.035,.05,'highpass',9000);
+        if(b===4||b===12)this.nz(t,.09,.09,'bandpass',2200);
+        if(b%2===1)this.tone('triangle',H(ch[0]),t,sp*1.5,.09,900);
+        if(b%2===0)this.tone('sine',H(ch[(b/2)%3]+12),t,sp*1.4,.05,3000);
+        if(b===0)ch.forEach(m=>this.tone('sine',H(m),t,sp*14,.025,1800,.15));
       }else if(p==='prep'){
-        if(b%4===0)this.kick(t,.5);if(b%2===1)this.nz(t,.04,.12,'highpass',7000);
-        if(b%4===2)this.tone('sawtooth',H(ch[0]-12),t,sp*2,.1,500);
+        if(b%8===0)this.kick(t,.5);if(b%4===2)this.nz(t,.03,.04,'highpass',9000);
+        if(b%4===0)this.tone('sine',H(ch[(b/4)%3]+12),t,sp*3,.045,3000);
       }else{
-        if(b===0)ch.forEach(m=>this.tone('sine',H(m),t,sp*15,.07,1500,.4));
-        if(b%4===0)this.tone('triangle',H(ch[(b/4)%3]+12),t,sp*3,.03,2000,.02);
+        if(b===0)ch.forEach(m=>this.tone('sine',H(m),t,sp*15,.05,1500,.5));
+        if(b%4===0)this.tone('sine',H(ch[(b/4)%3]+12),t,sp*3.5,.03,2500,.03);
       }
     }else{
       const sw=b%2===1?sp*.18:0;t+=sw;
       if(p!=='rest'){
-        if(b===0||b===10)this.kick(t,.6);
-        if(b===4||b===12)this.nz(t,.1,.14,'bandpass',2200);
-        if(b%2===0)this.nz(t,.03,.07,'highpass',8000);
-        if(b===0||b===8)this.tone('sine',H(ch[0]-24),t,sp*7,.22,400,.01);
+        if(b===0||b===10)this.kick(t,.55);
+        if(b===4||b===12)this.nz(t,.07,.06,'bandpass',2400);
+        if(b%4===2)this.nz(t,.025,.035,'highpass',9500);
+        if(b===0||b===8)this.tone('triangle',H(ch[0]-12),t,sp*6,.08,600,.01);
       }
-      if(b===0)[...ch,ch[0]+11].forEach(m=>this.tone('triangle',H(m),t,sp*(p==='rest'?15:7),p==='rest'?.05:.045,1200,.03));
-      if(p==='rest'&&b===8)this.tone('sine',H(ch[2]+12),t,sp*6,.03,1800,.1);
+      if(b===0)[...ch,ch[0]+11].forEach(m=>this.tone('sine',H(m),t,sp*(p==='rest'?15:7),p==='rest'?.04:.035,1600,.04));
+      if(b===6||b===14)this.tone('sine',H(ch[(b===6?1:2)]+12),t,sp*3,.03,2500,.02);
     }
   },
-  jingle(){if(!actx||!this.out)return;this.init();const t=actx.currentTime+.05;this.fade(.32,.05);[72,76,79,84].forEach((m,i)=>this.tone('triangle',this.hz(m),t+i*.12,.5,.12,4000));setTimeout(()=>this.fade(0,.8),1200)}
+  jingle(){if(!actx||!this.out)return;this.init();const t=actx.currentTime+.05;this.fade(this.lv(),.05);[72,76,79,84].forEach((m,i)=>this.tone('sine',this.hz(m),t+i*.12,.5,.1,4000));setTimeout(()=>this.fade(0,.8),1200)}
 };
 window.MUS=MUS;
 
@@ -719,7 +790,8 @@ function enter(i){
   $('#player').dataset.ph=st.t;MUS.ph=st.t;
   $('#pl-idx').textContent=`${ix+1}/${n}`;
   $('#pl-name').textContent=e.n;
-  $('#pl-ph').innerHTML=st.t==='prep'?'<b>准备</b> · 第一个动作':st.t==='rest'?'<b>休息</b> · 下一个动作':`<b>开始</b> · ${e.c}`;
+  $('#pl-ph').innerHTML=(st.t==='prep'?'<b>准备</b> · 第一个动作 ':st.t==='rest'?'<b>休息</b> · 下一个动作 ':`<b>开始</b> · `)+nick(st.ex);
+  if(st.t==='work'){popText('出发！')}else if(st.t==='rest')cheer(pick(RESTS),'happy',3200);else cheer('准备好了吗？一起来！','cheer',3000);
   $('#pl-seg').innerHTML=S.p.ids.map((_,k)=>`<i class="${k<ix||(k===ix&&st.t==='rest'&&false)?'d':''}">${k===ix?'<b id="pl-sb"></b>':''}</i>`).join('');
   show3D($('#pl-fig'),st.ex);$('#pl-map').innerHTML=bodyMap(e);$('#pl-tg').innerHTML=tags(e);
   $('#pl-cue').textContent=e.cue;
@@ -738,7 +810,7 @@ function draw(){
   const st=S.st[S.i],el=st.sec-S.left,e=E[st.ex];
   $('#pl-time').textContent=mmss(Math.max(0,Math.ceil(S.left)));
   let pct,txt;
-  if(st.t==='work'&&S.target){const rep=Math.min(S.target,Math.floor(el*e.sp));pct=rep/S.target;txt=`${rep}/${S.target}<small>次</small>`;if(rep>S.rep){S.rep=rep;if(e.sp<=.6&&rep<S.target)say(String(rep))}}
+  if(st.t==='work'&&S.target){const rep=Math.min(S.target,Math.floor(el*e.sp));pct=rep/S.target;txt=`${rep}/${S.target}<small>次</small>`;if(rep>S.rep){S.rep=rep;if(S.target>=6&&rep===S.target-3)cheer('最后三个！','cheer',1800);if(e.sp<=.6&&rep<S.target)say(String(rep))}}
   else if(st.t==='work'){pct=el/st.sec;txt=`${Math.floor(el)}/${st.sec}<small>秒 · 保持</small>`}
   else{pct=el/st.sec;txt=st.t==='rest'?'休息中<small>调整呼吸</small>':'准备<small>马上开始</small>'}
   $('#pl-rbar').style.width=(100*pct).toFixed(1)+'%';$('#pl-reps').innerHTML=txt;
@@ -748,8 +820,8 @@ function tick(){
   const now=performance.now(),dt=(now-S.last)/1000;S.last=now;if(!S.run)return;
   const st=S.st[S.i];S.left-=dt;if(st.t==='work')S.active+=dt;
   const c=Math.ceil(S.left);
-  if(c<=3&&c>=1&&c!==S.said){S.said=c;beep(660)}
-  if(st.t==='work'&&st.sec>=30&&!S.half&&S.left<=st.sec/2&&S.left>4){S.half=true;say('坚持住，已经一半了')}
+  if(c<=3&&c>=1&&c!==S.said){S.said=c;beep(660);if(st.t!=='work')popText(c)}
+  if(st.t==='work'&&st.sec>=30&&!S.half&&S.left<=st.sec/2&&S.left>4){S.half=true;const ch=pick(CHEERS);cheer(ch);say(ch+'已经一半了')}
   if(S.left<=0){beep(1046,.3);if(S.i<S.st.length-1)enter(S.i+1);else finish(false);return}
   draw();
 }
@@ -758,16 +830,68 @@ function finish(early){
   clearInterval(timer);S.run=false;MUS.stop();if(!early&&MUS.on)setTimeout(()=>MUS.jingle(),450);
   const n=S.st.slice(0,S.i+(early?0:1)).filter(s=>s.t==='work').length,min=Math.max(1,Math.round(S.active/60));
   const saved=!early||S.active>=60;
-  if(saved){logs.push({d:ymd(new Date()),plan:S.p.name,min,n,early:early||undefined});store.set('log',logs)}
-  if(!early)say('训练完成，做得很好！');
+  const b0=earned(),s0=totalStars(),L0=level(s0).i;
+  if(saved){logs.push({d:ymd(new Date()),h:new Date().getHours(),plan:S.p.name,min,n,early:early||undefined});store.set('log',logs)}
+  const got=totalStars()-s0,nb=BADGES.filter(b=>earned().includes(b[0])&&!b0.includes(b[0])),up=level(totalStars()).i>L0;
+  if(saved&&!early)setTimeout(confetti,200);
+  if(!early)say('训练完成！你得到了'+got+'颗星星，'+(nb.length?'还解锁了新贴纸！':'真棒！'));
   $('#pl-main').hidden=true;$('#pl-ctrl').hidden=true;$('#pl-done').hidden=false;$('#player').dataset.ph='work';
-  $('#pl-done').innerHTML=`<div class="ph">${early?'提前结束':'完成'}</div><h1>${early?'下次继续':'做得好！'}</h1><div class="stats"><div class="stat"><div class="num">${Math.floor(S.active/60)}:${pad(Math.round(S.active%60))}</div><span>运动时间</span></div><div class="stat"><div class="num">${n}</div><span>完成动作</span></div><div class="stat"><div class="num">${streak()}</div><span>连续天数</span></div></div><p style="color:#6b7280">${saved?'已记入打卡记录':'不足 1 分钟，未记录'}</p><div class="btns"><button class="go dark" style="background:#1d1f24;color:#fff" id="pl-again">再练一次</button><button class="go" style="background:#fff" id="pl-back">返回</button></div>`;
+  $('#pl-done').innerHTML=`${mascot(early?'happy':'cheer')}<h1>${early?'下次继续加油！':'太棒啦！'}</h1>${got?`<div class="earn">${starSvg}+${got}</div>`:''}${up?`<b>升级啦！现在是「${level(totalStars()).name}」</b>`:''}${nb.length?`<div class="newb">${nb.map(b=>badgeHtml(b,true,true)).join('')}</div><span class="small">解锁新贴纸！</span>`:''}<div class="stats"><div class="stat"><div class="num">${Math.floor(S.active/60)}:${pad(Math.round(S.active%60))}</div><span>运动时间</span></div><div class="stat"><div class="num">${n}</div><span>完成动作</span></div><div class="stat"><div class="num">${streak()}</div><span>连续天数</span></div></div><p style="color:#6b7280">${saved?'已记入打卡记录':'不足 1 分钟，未记录'}</p><div class="btns"><button class="go dark" style="background:#1d1f24;color:#fff" id="pl-again">再练一次</button><button class="go" style="background:#fff" id="pl-back">返回</button></div>`;
 }
 function closePlayer(){clearInterval(timer);S.run=false;MUS.stop();try{speechSynthesis.cancel()}catch(e){}try{wake&&wake.release()}catch(e){}wake=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('#player').hidden=true;document.body.style.overflow='';render()}
 
+
+// ---------- 童趣：吉祥物、星星、贴纸 ----------
+const KN={circle:'风车转转',jack:'星星跳',high:'小火车开动',rope:'隐形跳绳',mountain:'爬山小勇士',burpee:'青蛙变火箭',squat:'坐小椅子',lunge:'大步走',pushup:'小超人推地',bridge:'搭小桥',wall:'靠墙坐椅子',plank:'变身小木板',crunch:'卷卷虫',birddog:'小狗抬腿',superman:'超人飞飞',catcow:'小猫伸懒腰',child:'小乌龟睡觉',fold:'摸摸脚趾',side:'大树弯弯腰'};
+const nick=id=>KN[id]?`<span class="nick">「${KN[id]}」</span>`:'';
+let mUid=0;
+function mascot(mood='happy',cls=''){const u='m'+(mUid++),up=mood==='cheer';
+  return `<svg class="mascot ${cls}" viewBox="0 0 120 130" aria-hidden="true"><defs><radialGradient id="${u}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffb35c"/><stop offset="1" stop-color="#ff6a3d"/></radialGradient></defs>
+  <ellipse cx="60" cy="124" rx="30" ry="5" fill="#0000001a"/>
+  <path d="${up?'M28 66 Q12 50 14 32':'M28 72 Q14 80 12 92'}" stroke="#ff6a3d" stroke-width="9" stroke-linecap="round" fill="none"/><path d="${up?'M92 66 Q108 50 106 32':'M92 72 Q106 64 110 52'}" stroke="#ff6a3d" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <circle cx="${up?14:12}" cy="${up?30:94}" r="7" fill="#fff"/><circle cx="${up?106:110}" cy="${up?30:50}" r="7" fill="#fff"/>
+  <rect x="38" y="108" width="14" height="14" rx="7" fill="#4cb8ff"/><rect x="68" y="108" width="14" height="14" rx="7" fill="#4cb8ff"/>
+  <ellipse cx="60" cy="68" rx="36" ry="46" fill="url(#${u})"/><ellipse cx="60" cy="86" rx="20" ry="18" fill="#fff3e0" opacity=".85"/>
+  <path d="M25 44 Q60 26 95 44 L95 54 Q60 38 25 54Z" fill="#ffc93c"/><path d="M40 37 L46 49 M58 33 L60 46 M76 36 L74 48" stroke="#ff6a3d" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="47" cy="66" rx="6" ry="${mood==='wow'?8:7}" fill="#2b1d1a"/><ellipse cx="73" cy="66" rx="6" ry="${mood==='wow'?8:7}" fill="#2b1d1a"/><circle cx="49" cy="63" r="2.2" fill="#fff"/><circle cx="75" cy="63" r="2.2" fill="#fff"/>
+  <ellipse cx="38" cy="78" rx="6" ry="3.5" fill="#ff4f6d" opacity=".5"/><ellipse cx="82" cy="78" rx="6" ry="3.5" fill="#ff4f6d" opacity=".5"/>
+  ${mood==='wow'?'<ellipse cx="60" cy="82" rx="6" ry="7" fill="#7a1f12"/>':'<path d="M50 78 Q60 90 70 78 Z" fill="#7a1f12"/><path d="M54 82 Q60 87 66 82" fill="#ff8aa0"/>'}</svg>`}
+const starSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#fff6c4" stroke="#e09a00" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const LV=[[0,'小豆芽'],[20,'小树苗'],[60,'小树'],[150,'大树'],[300,'森林之王'],[600,'运动超人']];
+const starsOf=l=>(l.n||0)+(l.early?0:3);
+const totalStars=()=>logs.reduce((a,l)=>a+starsOf(l),0);
+function level(s){let i=0;while(i<LV.length-1&&s>=LV[i+1][0])i++;return {i,name:LV[i][1],cur:LV[i][0],next:LV[i+1]?LV[i+1][0]:null}}
+function maxStreak(){const ds=[...new Set(logs.map(l=>l.d))].sort();let best=0,run=0,prev=null;for(const d of ds){const t=new Date(d+'T12:00');run=prev&&(t-prev)/864e5<1.5?run+1:1;best=Math.max(best,run);prev=t}return best}
+const BADGES=[
+ ['first','第一次','完成第一次训练','#ff6a3d',()=>logs.length>=1],
+ ['d3','坚持3天','连续练 3 天','#ffb800',()=>maxStreak()>=3],
+ ['d7','一周达人','连续练 7 天','#9b6bff',()=>maxStreak()>=7],
+ ['n10','练满10次','累计 10 次训练','#4cb8ff',()=>logs.length>=10],
+ ['m100','100分钟','累计运动 100 分钟','#2ec4a6',()=>logs.reduce((a,l)=>a+l.min,0)>=100],
+ ['early','早起鸟','早上 8 点前练习','#ff8a3d',()=>logs.some(l=>l.h!=null&&l.h<8)],
+ ['night','晚安小星','晚上 8 点后练习','#5b6cff',()=>logs.some(l=>l.h!=null&&l.h>=20)],
+ ['fam','全家动','完成「全家一起动」','#ff4f6d',()=>logs.some(l=>l.plan==='全家一起动'&&!l.early)],
+ ['s100','百颗星','攒到 100 颗星星','#e0a800',()=>totalStars()>=100]];
+const earned=()=>BADGES.filter(b=>b[4]()).map(b=>b[0]);
+function badgeSvg(b){const [, t,,c]=b;let pts='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=i%2?40:46;pts+=`${(50+Math.cos(a)*r).toFixed(1)},${(50+Math.sin(a)*r).toFixed(1)} `}
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" fill="${c}"/><circle cx="50" cy="50" r="33" fill="#fff" opacity=".95"/><circle cx="50" cy="50" r="28" fill="${c}"/><text x="50" y="${t.length>3?56:58}" text-anchor="middle" font-family="ZCOOL KuaiLe,Noto Sans SC" font-size="${t.length>3?15:19}" fill="#fff">${t}</text></svg>`}
+const badgeHtml=(b,on,isNew)=>`<div class="badge ${on?'':'off'} ${isNew?'new':''}">${badgeSvg(b)}<b>${b[1]}</b><span>${b[2]}</span></div>`;
+function renderKid(){const s=totalStars(),L=level(s);$('#stars').innerHTML=starSvg+`<span class="num">${s}</span>`;$('#brandm').innerHTML=mascot('happy');
+  const lc=$('#lvcard');if(lc){const pc=L.next?Math.round(100*(s-L.cur)/(L.next-L.cur)):100;lc.innerHTML=`${mascot(s?'cheer':'happy')}<div><span class="small">我的等级</span><b class="lv">${L.name}</b><div class="lvbar"><i style="width:${pc}%"></i></div><span class="small">${L.next?`已有 <b>${s}</b> 颗星，再攒 <b>${L.next-s}</b> 颗升级到「${LV[L.i+1][1]}」`:`已有 ${s} 颗星，最高等级啦！`}</span></div>`}
+  const bd=$('#badges');if(bd){const e=earned();bd.innerHTML=BADGES.map(b=>badgeHtml(b,e.includes(b[0]))).join('')}}
+const GREET=()=>{const h=new Date().getHours();return h<9?'早上好！伸个懒腰，一起动起来吧！':h<12?'上午好！今天也要元气满满哦！':h<14?'吃完饭休息一下，等会儿再来动一动～':h<18?'下午好！来一组运动赶走瞌睡虫！':h<21?'晚上好！和家人一起练一练吧！':'快睡觉啦，做个放松拉伸再睡吧～'};
+const CHEERS=['太棒了！','坚持住！','你真厉害！','加油加油！','动作好标准！','就快完成啦！','你是运动小达人！'];
+const RESTS=['休息一下，喝口水～','深呼吸，吸——呼——','真棒！下一个更好玩','甩甩手，抖抖腿～'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let cheerT=null;function cheer(txt,mood='cheer',ms=2600){const c=$('#pl-cheer');if(!c)return;c.innerHTML=`${mascot(mood)}<div class="bubble">${txt}</div>`;c.hidden=false;clearTimeout(cheerT);cheerT=setTimeout(()=>c.hidden=true,ms)}
+function popText(t){const w=document.querySelector('.pl-figwrap');if(!w)return;const d=document.createElement('div');d.className='cd'+(String(t).length>1?' w':'');d.textContent=t;w.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function confetti(){if(reduce.matches)return;const c=$('#confetti');c.hidden=false;const x=c.getContext('2d'),W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,cols=['#ff6a3d','#ffc93c','#4cb8ff','#9b6bff','#2ec4a6','#ff4f6d'];
+  const ps=[...Array(160)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*W*.02,vy:-Math.random()*H*.025-H*.008,r:(6+Math.random()*8)*devicePixelRatio,a:Math.random()*6,va:(Math.random()-.5)*.3,c:pick(cols)}));let f=0;
+  (function step(){x.clearRect(0,0,W,H);for(const p of ps){p.vy+=H*.0006;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}if(++f<170)requestAnimationFrame(step);else{x.clearRect(0,0,W,H);c.hidden=true}})()}
+
 // ---------- 导航与事件 ----------
 let view='plans';
-function render(){renderPlans();if(view==='lib')renderLib();if(view==='custom')renderCustom();if(view==='log')renderLog()}
+function render(){renderKid();renderPlans();if(view==='lib')renderLib();if(view==='custom')renderCustom();if(view==='log')renderLog()}
 function go(v){view=v;$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);store.set('view',v);render();scrollTo(0,0)}
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b){if(ev.target.id==='sheet')closeSheet();return}
@@ -798,6 +922,15 @@ $('#pl-next-b').onclick=()=>{if(S.i<S.st.length-1)enter(S.i+1);else finish(false
 $('#pl-prev').onclick=()=>{const st=S.st[S.i];if(st.sec-S.left>3||S.i===0)enter(S.i);else enter(S.i-1)};
 $('#pl-end').onclick=()=>{if(!$('#pl-done').hidden)return closePlayer();finish(true)};
 $('#pl-mus').onclick=e=>{const s=MUS.cycle();e.currentTarget.textContent='音乐·'+s;e.currentTarget.setAttribute('aria-pressed',MUS.on);if(MUS.on&&!MUS.run&&S.run)MUS.start()};
+function sndUI(){pickVoice();const sel=$('#s-voice');sel.innerHTML=zhList.length?zhList.map((v,i)=>`<option value="${i}" ${zh===v?'selected':''}>${esc(v.name)}${BAD.test(v.name)?'（搞怪）':''}</option>`).join(''):'<option>未找到中文语音</option>';
+  $('#s-vinfo').textContent=zh?zh.lang:'';[['rate','s-rate',v=>v.toFixed(2)+'×'],['mvol','s-mvol',v=>Math.round(v*100)+'%'],['beep','s-bvol',v=>Math.round(v*100)+'%']].forEach(([k,id,f])=>{$('#'+id).value=SND[k];$('#'+id+'-v').textContent=f(+SND[k])})}
+$('#pl-snd').onclick=()=>{sndUI();$('#sndp').hidden=false};
+$('#s-close').onclick=()=>{$('#sndp').hidden=true};
+$('#s-voice').onchange=e=>{zh=zhList[+e.target.value]||zh;SND.vname=zh?zh.name:'';store.set('vname',SND.vname);$('#s-vinfo').textContent=zh?zh.lang:'';const o=voiceOn;voiceOn=true;say('你好，我们开始训练吧');voiceOn=o};
+$('#s-test').onclick=()=>{const o=voiceOn;voiceOn=true;say('开始，深蹲，目标十五次');voiceOn=o};
+$('#s-rate').oninput=e=>{SND.rate=+e.target.value;store.set('vrate',SND.rate);$('#s-rate-v').textContent=SND.rate.toFixed(2)+'×'};
+$('#s-mvol').oninput=e=>{SND.mvol=+e.target.value;store.set('mvol',SND.mvol);$('#s-mvol-v').textContent=Math.round(SND.mvol*100)+'%';if(MUS.out&&MUS.run&&MUS.on)MUS.fade(MUS.lv(),.1)};
+$('#s-bvol').oninput=e=>{SND.beep=+e.target.value;store.set('bvol',SND.beep);$('#s-bvol-v').textContent=Math.round(SND.beep*100)+'%';beep(660)};
 $('#pl-voice').onclick=e=>{voiceOn=!voiceOn;store.set('voice',voiceOn);e.currentTarget.setAttribute('aria-pressed',voiceOn);if(!voiceOn)try{speechSynthesis.cancel()}catch(x){}};
 $('#pl-xr').onclick=e=>{R3.setXray(!R3.xray);e.currentTarget.setAttribute('aria-pressed',R3.xray)};
 $('#pl-fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#player').requestFullscreen()}catch(e){$('#pl-fs').textContent='不支持全屏'}};
