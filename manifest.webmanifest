@@ -1,0 +1,20 @@
+{
+ "name": "居家练 · 健身 Hub",
+ "short_name": "居家练",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#faf6f0",
+ "theme_color": "#ff5a36",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="居家练">
+<meta name="theme-color" content="#ff5a36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>居家练 · 健身 Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 有劲但不吵，像墙上的训练计时器，大字、少话、一眼能看清
+   IDEA: 健身房的间歇计时牌 + 会动的火柴人示范卡
+   PICTURE: 每个动作都有一个循环演示的火柴人；跟练时人物和倒计时圆环占满屏幕
+   COLOUR and TYPE: 暖白底、墨色线条、珊瑚橙主色、阳光黄提示、休息用蓝；Noto Sans SC + Barlow Condensed 数字
+   LAYOUT: 顶部标签切换；今日推荐大卡在前，计划网格在后；跟练全屏，横屏左右分、竖屏上下叠 */
+:root{color-scheme:light dark;--bg:light-dark(#faf6f0,#14151b);--card:light-dark(#fff,#1e1f28);--ink:light-dark(#1b1c24,#f3efe8);--mute:light-dark(#6b6a72,#a3a1ab);--line:light-dark(#ece4d8,#2d2f3b);--soft:light-dark(#f3ede4,#262833);--coral:#ff5a36;--sun:#ffc23d;--blue:#4a6cf0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.num{font-family:"Barlow Condensed","Noto Sans SC",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(4vw,14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:900;font-size:22px;letter-spacing:.02em;margin-right:auto}.brand b{color:var(--coral)}
+nav{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;overflow-x:auto}
+nav button{padding:0 16px;font-weight:500;white-space:nowrap;color:var(--mute)}
+nav button[aria-current=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 60px}
+h1,h2{line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(30px,4.6vw,46px);font-weight:900}h2{font-size:22px;font-weight:700;margin:34px 0 14px}
+.mute{color:var(--mute)}.small{font-size:13px}
+[hidden]{display:none!important}
+/* stick figure */
+.fs{display:block;width:100%;height:100%;overflow:visible}
+.fs polyline,.fs line,.fs [data-k=pt]{fill:none;stroke-linecap:round;stroke-linejoin:round}.fs .gnd{stroke:var(--line);stroke-width:2}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.today{background:var(--coral);color:#fff;border-radius:26px;padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:center;min-height:300px;position:relative;overflow:hidden}
+.today .fs .gnd{stroke:#ffffff55}
+.today .tag{font-size:14px;font-weight:700;opacity:.85}.today h1{margin:6px 0 10px}
+.today .meta{opacity:.9;margin-bottom:18px}
+.today .figbox{height:clamp(170px,24vw,250px)}
+.go{background:#fff;color:#1b1c24;font-weight:700;padding:0 26px;min-height:52px;font-size:18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 18px #0002}
+.go.dark{background:var(--ink);color:var(--bg)}
+.week{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.wk div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.wk i{width:min(38px,100%);aspect-ratio:1;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--mute)}
+.wk .on i{background:var(--coral);color:#fff}.wk .td{color:var(--ink);font-weight:700}.wk .td i{outline:2px solid var(--ink);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:16px;padding:12px}.stat .num{font-size:34px;line-height:1}.stat span{display:block;font-size:13px;color:var(--mute)}
+/* plan grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:8px;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card h3{margin:0;font-size:19px}.card p{margin:0;color:var(--mute);font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;height:72px;margin-bottom:6px;background:var(--soft);border-radius:14px;padding:6px 8px;grid-template-rows:minmax(0,1fr)}.strip>div,.mini .fb,.ex .fb,.row .mf{overflow:hidden}.strip>div{height:100%}
+.pill{display:inline-flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.pill b{color:var(--ink);font-weight:500}
+.lvl{letter-spacing:2px;color:var(--coral)}
+.mine{font-size:12px;background:var(--sun);color:#1b1c24;border-radius:6px;padding:1px 7px;font-weight:700;margin-left:6px;vertical-align:2px}
+/* library */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.chip{border:1px solid var(--line);background:var(--card);padding:0 16px;border-radius:999px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column}
+.ex .fb{height:120px;background:var(--soft);border-radius:12px;padding:8px 14px;margin-bottom:8px}
+.ex b{font-size:16px}.ex span{font-size:13px;color:var(--mute)}
+/* custom */
+.cust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h3{margin:0 0 10px;font-size:17px}
+input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row .mf{width:44px;height:44px;flex:none}.row .nm{flex:1}
+.ib{width:40px;min-height:40px;border-radius:10px;background:var(--soft);font-weight:700}
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.step .ctl{display:flex;align-items:center;gap:6px}.step .num{font-size:26px;width:3.2em;text-align:center}
+.addl{display:flex;flex-wrap:wrap;gap:6px}
+.addl button{background:var(--soft);padding:0 12px;min-height:40px;font-size:15px}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ghost{border:1px solid var(--line);padding:0 18px;border-radius:999px;font-weight:500}
+/* log */
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px}
+.heat i{aspect-ratio:1;border-radius:8px;background:var(--soft)}.heat i.l1{background:#ff5a3655}.heat i.l2{background:#ff5a36aa}.heat i.l3{background:var(--coral)}
+.heat i.td{outline:2px solid var(--ink);outline-offset:1px}
+.log{list-style:none;padding:0;margin:0}.log li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.log .num{font-size:22px;width:3.4em;flex:none}.log .nm{flex:1}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet>div{background:var(--card);border-radius:24px;width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px;position:relative}
+.sheet .x{position:absolute;right:12px;top:12px;width:44px;background:var(--soft);border-radius:50%;font-size:20px}
+.sheet h2{margin:0 0 6px;padding-right:50px}
+.bigfig{height:220px;background:var(--soft);border-radius:18px;padding:12px 30%;margin:14px 0}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}
+.mini div{background:var(--soft);border-radius:12px;padding:6px;text-align:center;font-size:12px}.mini .fb{height:56px}
+@media(max-width:600px){.sheet{align-items:flex-end;padding:0}.sheet>div{border-radius:24px 24px 0 0}.bigfig{padding:12px 18%}}
+/* 3D + muscles */
+.v3{position:relative;touch-action:none;cursor:grab}.v3 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.tg{display:flex;flex-wrap:wrap;gap:6px;justify-content:inherit}.tg span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}.tg .m{background:#d8322a;color:#fff;font-weight:700}.tg .s{background:#ffd9d3;color:#8a1c12;font-weight:500}
+.bm{width:100%;height:auto;display:block}.bm .b{fill:var(--line)}.bm .bx{fill:var(--soft);stroke:var(--line);stroke-width:.6}.bm .m{fill:#d8322a}.bm .s{fill:#f5a397}.bm text{font-size:6px;fill:var(--mute);text-anchor:middle}
+.exd{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin:14px 0}.exd .v3{height:300px;background:var(--soft);border-radius:18px}.exd .side{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.ex .tgx{font-size:13px;color:var(--coral);font-weight:500}
+@media(max-width:600px){.exd{grid-template-columns:1fr}.exd .v3{height:260px}.exd .bm{max-width:240px;margin:auto}}
+/* player：白色 App 风格 */
+.player{position:fixed;inset:0;z-index:40;color-scheme:light;--ink:#16181d;--mute:#6b7280;--line:#e3e6ea;--soft:#eef0f3;--go:#7ed36f;--ph:#7ed36f;background:#f3f4f6;color:var(--ink);display:flex;flex-direction:column}
+.player[data-ph=rest]{--ph:#6aa8ff}.player[data-ph=prep]{--ph:#ffc23d}
+.pl-top{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
+.pl-top .t{flex:1;display:flex;align-items:baseline;justify-content:center;gap:10px;white-space:nowrap;overflow:hidden}
+.pl-top .t b{font-size:clamp(18px,2.4vw,24px);overflow:hidden;text-overflow:ellipsis}.pl-top .t span{color:var(--mute);font-size:15px}
+.tb{padding:0 12px;background:#fff;color:var(--ink);font-size:14px;box-shadow:0 1px 3px #0001}.tb[aria-pressed=false]{color:var(--mute);box-shadow:none;background:transparent}
+.pl-seg{display:flex;gap:4px;padding:4px 14px 0}.pl-seg i{flex:1;height:5px;border-radius:3px;background:#dfe3e8;overflow:hidden;position:relative}.pl-seg i.d{background:var(--go)}.pl-seg i b{position:absolute;inset:0 auto 0 0;background:var(--go);width:0}
+.pl-main{flex:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:20px;align-items:stretch;padding:12px 16px;min-height:0}
+.pl-figwrap{position:relative;background:#fff;border-radius:28px;box-shadow:0 2px 12px #0000000d;min-height:0}
+.pl-fig{position:absolute;inset:0}
+.pl-map{position:absolute;left:10px;top:10px;width:clamp(96px,13vw,150px);background:#f7f8fa;border-radius:14px;padding:6px}
+.hint{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--mute)}
+.pl-info{display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0}
+.ph{font-weight:700;font-size:15px;color:var(--mute)}.ph b{color:var(--ink)}
+.pl-name{font-size:clamp(26px,3.6vw,40px);font-weight:900;line-height:1.1}
+.player .tg{justify-content:flex-start}
+.reps{position:relative;height:52px;border-radius:999px;background:#e6e9ed;overflow:hidden}
+.reps i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ph);border-radius:999px;transition:width .25s}
+.reps span{position:absolute;inset:0;display:flex;align-items:center;padding:0 22px;font-weight:700;font-size:20px}
+.reps span small{font-weight:500;font-size:14px;color:#3c4650;margin-left:6px}
+.trow{display:flex;justify-content:space-between;align-items:baseline}
+.trow .num{font-size:clamp(44px,6vw,64px);line-height:1}.trow .set{font-size:clamp(22px,2.6vw,30px);font-weight:700}.trow .set small{font-size:15px;color:var(--mute);font-weight:500;margin-left:2px}
+.pl-cue{margin:0;color:#4b5563;font-size:15px}
+.pl-next{font-size:14px;color:var(--mute)}
+.pl-ctrl{display:flex;justify-content:center;align-items:center;gap:28px;padding:8px 0 max(16px,env(safe-area-inset-bottom))}
+.cb{width:62px;height:62px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 10px #0000001a}
+.cb.play{width:84px;height:84px;background:#1d1f24;color:#fff}
+.cb svg{width:26px;height:26px;fill:currentColor}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.done h1{font-size:clamp(40px,8vw,72px)}.done .stats{width:min(480px,100%)}.done .stat{background:#fff}.done .ph{color:#2f9e44}
+@media(orientation:portrait),(max-width:760px){.pl-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:8px 12px}.pl-info{gap:8px}.pl-name{font-size:26px}.reps{height:44px}.pl-cue{font-size:13px}.pl-map{width:84px}}
+@media(max-height:700px) and (orientation:portrait){.pl-cue,.pl-next{display:none}}
+@media(max-width:860px){.hero,.cust{grid-template-columns:1fr}}
+@media(max-width:520px){.today{grid-template-columns:1fr}.today .figbox{height:150px;order:-1}.stat .num{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">居家<b>练</b></div>
+  <nav id="tabs">
+    <button data-v="plans" aria-current="true">训练计划</button>
+    <button data-v="lib">动作库</button>
+    <button data-v="custom">自定义</button>
+    <button data-v="log">打卡记录</button>
+  </nav>
+</header>
+<main>
+  <section id="v-plans">
+    <div class="hero" id="hero"></div>
+    <h2>选一个计划，跟着练</h2>
+    <div class="grid" id="plans"></div>
+  </section>
+  <section id="v-lib" hidden>
+    <h1>动作库</h1>
+    <p class="mute">点开动作看要领，可以单独练 1 分钟，或加入自定义训练。</p>
+    <div class="chips" id="cats"></div>
+    <div class="lib" id="lib"></div>
+  </section>
+  <section id="v-custom" hidden>
+    <h1>搭一套自己的训练</h1>
+    <p class="mute">从右边点选动作，调好时间，保存后会出现在“训练计划”里。</p>
+    <div class="cust">
+      <div class="panel">
+        <input type="text" id="c-name" maxlength="20" value="我的训练" aria-label="训练名称">
+        <div id="c-list" style="margin-top:10px"></div>
+        <div id="c-steps"></div>
+        <div class="btns"><button class="go dark" id="c-start">开始练</button><button class="ghost" id="c-save">保存为计划</button><button class="ghost" id="c-clear">清空</button></div>
+        <p class="small mute" id="c-msg"></p>
+      </div>
+      <div class="panel"><h3>点选加入</h3><div id="c-add"></div></div>
+    </div>
+  </section>
+  <section id="v-log" hidden>
+    <h1>打卡记录</h1>
+    <div class="stats" id="l-stats" style="margin:18px 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div>
+    <div class="step" style="max-width:420px"><span>每周目标</span><span class="ctl"><button class="ib" data-goal="-1">−</button><span class="num" id="goal"></span><button class="ib" data-goal="1">+</button></span></div>
+    <h2>最近 4 周</h2>
+    <div class="heat" id="heat"></div>
+    <h2>训练明细</h2>
+    <ul class="log" id="log"></ul>
+    <p class="small mute">记录只保存在当前设备的浏览器里；iPad 和手机各自记录。</p>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden><div id="sheet-in"></div></div>
+
+<div class="player" id="player" hidden>
+  <div class="pl-top">
+    <button class="tb" id="pl-end" aria-label="结束">✕</button>
+    <div class="t"><span id="pl-idx"></span><b id="pl-name"></b></div>
+    <button class="tb" id="pl-xr" aria-pressed="false">透视</button><button class="tb" id="pl-mus">音乐·动感</button><button class="tb" id="pl-voice" aria-pressed="true">语音</button><button class="tb" id="pl-fs">全屏</button>
+  </div>
+  <div class="pl-seg" id="pl-seg"></div>
+  <div class="pl-main" id="pl-main">
+    <div class="pl-figwrap"><div class="pl-fig v3" id="pl-fig"></div><div class="pl-map" id="pl-map"></div><div class="hint">拖动可旋转 · 模型 Ray Body And Fur © ChamberSu1996 · CC BY 4.0</div></div>
+    <div class="pl-info">
+      <div class="ph" id="pl-ph"></div>
+      <div class="tg" id="pl-tg"></div>
+      <div class="reps"><i id="pl-rbar"></i><span id="pl-reps"></span></div>
+      <div class="trow"><span class="num" id="pl-time">00:00</span><span class="set" id="pl-set"></span></div>
+      <p class="pl-cue" id="pl-cue"></p>
+      <div class="pl-next" id="pl-next"></div>
+    </div>
+  </div>
+  <div class="pl-ctrl" id="pl-ctrl">
+    <button class="cb" id="pl-prev" aria-label="上一个"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="cb play" id="pl-play" aria-label="暂停"><svg viewBox="0 0 24 24" id="pl-ico"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+    <button class="cb" id="pl-next-b" aria-label="下一个"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+  <div class="done" id="pl-done" hidden></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"}}</script>
+<script type="module">import * as THREE from "three";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";window.THREE=THREE;window.GLTFLoader=GLTFLoader;window.dispatchEvent(new Event("three-ready"));</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('jxl-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('jxl-'+k,JSON.stringify(v))}catch(e){}}};
+
+// 姿势：头, 颈, 髋, 远膝, 远脚, 近膝, 近脚, 远肘, 远手, 近肘, 近手
+const ST=[50,14,50,24,50,52,46,72,45,92,54,72,55,92,43,38,41,52,57,38,59,52];
+const UP=[50,14,50,24,50,52,50,72,50,92,50,72,50,92,43,11,41,0,57,11,59,0];
+const EX=[
+{id:'circle',n:'手臂绕环',c:'热身',sp:1,f:1,cue:'双臂侧平举，小幅度画圈，前后方向各做一半时间。',p:[[50,14,50,24,50,52,46,72,45,92,54,72,55,92,38,26,26,28,62,26,74,28],[50,14,50,24,50,52,46,72,45,92,54,72,55,92,38,22,27,16,62,22,73,16]]},
+{id:'jack',n:'开合跳',c:'有氧',sp:1.4,f:1,cue:'双脚跳开的同时双手举过头顶，落地轻、膝盖微屈。',p:[ST,[50,14,50,24,50,51,42,71,35,92,58,71,65,92,40,16,36,4,60,16,64,4]]},
+{id:'high',n:'高抬腿',c:'有氧',sp:1.6,cue:'原地快速交替抬膝到髋部高度，前脚掌着地，手臂配合摆动。',p:[[52,14,52,24,50,52,62,56,62,74,50,72,50,92,46,36,54,30,58,38,60,48],[52,14,52,24,50,52,50,72,50,92,62,56,62,74,58,38,60,48,46,36,54,30]]},
+{id:'rope',n:'模拟跳绳',c:'有氧',sp:2,f:1,cue:'手腕画小圈像在摇绳，前脚掌轻跳，落地轻柔。',p:[[50,14,50,24,50,52,47,72,47,92,53,72,53,92,42,38,36,48,58,38,64,48],[50,10,50,20,50,48,47,68,47,87,53,68,53,87,42,34,36,44,58,34,64,44]]},
+{id:'mountain',n:'登山跑',c:'有氧',sp:1.4,cue:'高位撑，双膝交替快速收向胸口，臀部保持稳定不上下晃。',p:[[84,56,74,62,46,68,60,76,52,88,31,77,16,91,74,77,74,92,74,77,74,92],[84,56,74,62,46,68,31,77,16,91,60,76,52,88,74,77,74,92,74,77,74,92]]},
+{id:'burpee',n:'波比跳',c:'有氧',sp:.5,cue:'下蹲撑地→后跳成撑→收回→向上跳起。体力不够可以去掉跳跃。',p:[[66,56,58,62,44,74,58,74,50,92,58,74,50,92,64,77,66,92,64,77,66,92],[50,10,50,20,50,48,50,66,50,84,51,66,51,84,42,9,38,-2,58,9,62,-2]]},
+{id:'squat',n:'深蹲',c:'力量',sp:.5,cue:'双脚与肩同宽，臀部向后坐，膝盖对准脚尖，大腿接近水平再站起。',p:[[50,14,50,24,50,52,52,72,50,92,52,72,50,92,60,30,72,30,60,30,72,30],[56,32,52,42,40,66,58,70,52,92,58,70,52,92,62,46,74,46,62,46,74,46]]},
+{id:'lunge',n:'弓步蹲',c:'力量',sp:.45,cue:'一步向前，两膝都弯到约 90°，上身直立，左右腿交替。',p:[[50,14,50,24,50,52,54,72,54,92,46,72,44,92,50,38,52,52,50,38,52,52],[50,30,50,40,48,66,64,70,64,92,42,84,28,91,50,54,52,66,50,54,52,66]]},
+{id:'pushup',n:'俯卧撑',c:'力量',sp:.55,cue:'身体保持一条直线，胸口下到接近地面。吃力时改为跪姿。',p:[[84,56,74,62,46,70,31,78,16,91,31,78,16,91,74,77,74,92,74,77,74,92],[83,74,73,80,45,83,30,87,16,91,30,87,16,91,64,84,74,92,64,84,74,92]]},
+{id:'bridge',n:'臀桥',c:'力量',sp:.45,cue:'仰卧屈膝，脚跟发力把臀部推高，顶端夹紧臀部停一秒。',p:[[17,85,26,86,52,87,65.3,69.4,70,91,65.3,69.4,70,91,39,87.5,53,88,39,87.5,53,88],[17,85,26,86,49.8,72,71.6,69,70,91,71.6,69,70,91,39,87.5,53,88,39,87.5,53,88]]},
+{id:'wall',n:'靠墙静蹲',c:'力量',sp:.25,cue:'背贴墙下滑到大腿接近水平，膝盖在脚踝正上方，保持均匀呼吸。',p:[[40,30,40,40,40,66,60,66,60,92,60,66,60,92,48,52,56,62,48,52,56,62],[40,29,40,39,40,66,60,66,60,92,60,66,60,92,48,51,56,61,48,51,56,61]]},
+{id:'plank',n:'平板支撑',c:'核心',sp:.25,cue:'前臂撑地，肘在肩正下方，收腹夹臀，不塌腰也不撅臀。',p:[[82,70,73,75,45,79,30,85,16,91,30,85,16,91,73,91,85,91,73,91,85,91],[82,69,73,74,45,77,30,85,16,91,30,85,16,91,73,91,85,91,73,91,85,91]]},
+{id:'crunch',n:'卷腹',c:'核心',sp:.6,cue:'下背贴地，用腹部力量把肩胛卷离地面，不要用手拽脖子。',p:[[18,85,28,87,52,89,64,73,74,91,64,73,74,91,30,79,22,82,30,79,22,82],[30,70,36,77,52,89,64,73,74,91,64,73,74,91,40,68,30,66,40,68,30,66]]},
+{id:'birddog',n:'鸟狗式',c:'核心',sp:.35,cue:'四点跪姿，伸出对侧手和腿成一直线，骨盆不转，左右交替。',p:[[79,61,70,68,40,70,40,91,24,92,40,91,24,92,70,80,70,92,70,80,70,92],[80,62,70,68,40,70,40,91,24,92,26,70,8,68,70,80,70,92,82,64,94,60]]},
+{id:'superman',n:'超人式',c:'核心',sp:.4,fl:1,cue:'俯卧，同时抬起手臂和双腿，下背发力，停顿后慢慢放下。',p:[[16,84,26,86,52,88,68,90,84,90,68,90,84,90,18,89,8,89,18,89,8,89],[16,78,26,82,52,88,68,86,84,80,68,86,84,80,16,80,6,74,16,80,6,74]]},
+{id:'catcow',n:'猫牛式',c:'拉伸',sp:.22,cue:'四点跪姿，吸气抬头塌腰，呼气低头拱背，跟着呼吸慢慢做。',p:[[79,61,70,68,40,70,40,91,24,92,40,91,24,92,70,80,70,92,70,80,70,92],[76,78,70,70,40,68,40,91,24,92,40,91,24,92,70,81,70,92,70,81,70,92]]},
+{id:'child',n:'婴儿式',c:'拉伸',sp:.2,cue:'跪坐，臀部坐向脚跟，上身前趴、手臂前伸，放松肩背。',p:[[70,84,62,80,36,82,46,91,30,92,46,91,30,92,76,90,88,90,76,90,88,90],[69,85,61,81,36,82,46,91,30,92,46,91,30,92,76,90,88,90,76,90,88,90]]},
+{id:'fold',n:'站姿前屈',c:'拉伸',sp:.25,cue:'双臂上举后从髋部折叠向下，膝盖可以微屈，感受腿后侧拉伸。',p:[UP,[64,86,62,76,50,52,50,72,50,92,50,72,50,92,61,85,60,92,63,85,62,92]]},
+{id:'side',n:'站姿体侧拉伸',c:'拉伸',sp:.25,f:1,cue:'双臂上举，身体向一侧弯，感受另一侧腰部拉开，左右交替。',p:[[50,14,50,24,50,52,46,72,45,92,54,72,55,92,43,11,41,0,57,11,59,0],[44,15,47,25,50,52,46,72,45,92,54,72,55,92,38,14,28,8,44,10,34,2]]}
+];
+const E=Object.fromEntries(EX.map(e=>[e.id,e]));
+const CATS=['全部','热身','有氧','力量','核心','拉伸'];
+// ---------- 锻炼部位 ----------
+const MU={chest:'胸部',shoulder:'肩部',arms:'手臂',core:'腹部核心',back:'背部',glute:'臀部',quad:'大腿前侧',ham:'大腿后侧',calf:'小腿',cardio:'心肺'};
+const TG={circle:[['shoulder'],['arms']],jack:[['cardio','calf'],['shoulder','glute']],high:[['cardio','quad'],['core','calf']],rope:[['cardio','calf'],['shoulder']],mountain:[['core','cardio'],['shoulder','quad']],burpee:[['cardio','quad','chest'],['core','shoulder']],squat:[['quad','glute'],['ham','core']],lunge:[['quad','glute'],['ham','calf']],pushup:[['chest','arms'],['shoulder','core']],bridge:[['glute','ham'],['core']],wall:[['quad'],['glute']],plank:[['core'],['shoulder','glute']],crunch:[['core'],[]],birddog:[['core','back'],['glute','shoulder']],superman:[['back','glute'],['ham','shoulder']],catcow:[['back'],['core']],child:[['back'],['shoulder','glute']],fold:[['ham'],['back','calf']],side:[['core'],['back','shoulder']]};
+EX.forEach(e=>{[e.m,e.s]=TG[e.id]});
+const tags=e=>`<span class="m">${e.c==='拉伸'?'拉伸':'主练'}：${e.m.map(k=>MU[k]).join('、')}</span>${e.s.length?`<span class="s">辅助：${e.s.map(k=>MU[k]).join('、')}</span>`:''}`;
+function bodyMap(e){
+  const cl=k=>e.m.includes(k)?'m':e.s.includes(k)?'s':'b';
+  const R=(x,y,w,h,k,rx=2.5)=>`<rect class="${k?cl(k):'bx'}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+  const O=(x,y,rx,ry,k)=>`<ellipse class="${k?cl(k):'bx'}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+  const one=(c,back)=>{
+    let s=O(c,9,5.5,6.5)+R(c-2.5,14,5,6,null,1)+R(c-9.5,18,19,31,null,4)+R(c-9,47,18,8,null,3);
+    s+=R(c-17.5,24,5.5,15,'arms')+R(c+12,24,5.5,15,'arms')+R(c-19,40,5,13,'arms')+R(c+14,40,5,13,'arms');
+    s+=back?R(c-9.5,20,19,20,'back',4)+R(c-6.5,40.5,13,7,'back',3)+O(c-4.6,52,5.2,5.4,'glute')+O(c+4.6,52,5.2,5.4,'glute')+R(c-9,58,8,19,'ham',3.5)+R(c+1,58,8,19,'ham',3.5)
+      :O(c-4.8,26,5.4,4.6,'chest')+O(c+4.8,26,5.4,4.6,'chest')+R(c-5.5,31.5,11,15,'core',3)+R(c-9,55,8,22,'quad',3.5)+R(c+1,55,8,22,'quad',3.5);
+    s+=O(c-11,22,5,4.2,'shoulder')+O(c+11,22,5,4.2,'shoulder')+R(c-8.5,79,7,17,'calf',3)+R(c+1.5,79,7,17,'calf',3);
+    return s+`<text x="${c}" y="105">${back?'背面':'正面'}</text>`;
+  };
+  return `<svg class="bm" viewBox="0 0 120 108" aria-label="锻炼部位示意">${one(30,false)}${one(90,true)}</svg>`;
+}
+
+// ---------- 3D 肌肉人 ----------
+const R3={ok:null,cur:null,yaw:.55,pitch:.14,user:false,hl:true,xray:store.get('xray2',false),
+  init(){if(this.ok!==null)return this.ok;if(!window.THREE)return false;try{this.build();this.ok=true;this.loadModel()}catch(err){this.ok=false}return this.ok},
+  build(){
+    const T=THREE;this.T=T;
+    const r=this.r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+    const sc=this.sc=new T.Scene();this.prim=new T.Group();sc.add(this.prim);this.cam=new T.PerspectiveCamera(30,1,.1,60);
+    sc.add(new T.HemisphereLight(0xffffff,0x5a6480,1.2));
+    const d=new T.DirectionalLight(0xffffff,2.4);d.position.set(1.6,4,2.6);d.castShadow=true;d.shadow.mapSize.set(1024,1024);Object.assign(d.shadow.camera,{left:-2,right:2,top:2.5,bottom:-1,near:.5,far:10});sc.add(d);
+    const rim=new T.DirectionalLight(0xbfd8ff,1.6);rim.position.set(-2.5,2,-2.5);sc.add(rim);
+    const rim2=new T.DirectionalLight(0xffe2d0,.7);rim2.position.set(2.5,.8,-2);sc.add(rim2);
+    
+    const sh=new T.Mesh(new T.CircleGeometry(1.25,64),new T.ShadowMaterial({opacity:.3}));sh.rotation.x=-Math.PI/2;sh.position.y=.002;sh.receiveShadow=true;sc.add(sh);
+    const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.45,metalness:0,...o});
+    this.mat={base:M(0xd6d0ca,{roughness:.6}),mus:M(0xebe6e1,{roughness:.48}),hair:M(0x3a2a22,{roughness:.7}),glassB:M(0x7d9cc4,{transparent:true,opacity:.2,depthWrite:false,roughness:.2}),glassM:M(0x9fb8d8,{transparent:true,opacity:.34,depthWrite:false,roughness:.25}),bone:M(0xf4efe4,{roughness:.6}),eye:M(0x2a3442),heart:M(0xc9473f,{emissive:0x5a0000,emissiveIntensity:.4})};
+    this.hiM=M(0xcc2a20,{emissive:0x5a0000,emissiveIntensity:.15,roughness:.42});this.hiS=M(0xef8a7b,{emissive:0x2a0000,emissiveIntensity:.1,roughness:.45});
+    const sph=new T.SphereGeometry(1,40,28),cyl=new T.CylinderGeometry(1,1,1,22),P=this.p={};
+    const add=(n,g,kind,mus=[])=>{const x=new T.Mesh(g,this.mat[kind]);x.castShadow=kind!=='bone';x.matrixAutoUpdate=false;x.userData={kind,mus};this.prim.add(x);P[n]=x};
+    // 身体底层
+    for(const n of['chest','abs','pelvis','neck','head'])add(n,n==='neck'?cyl:sph,'base');
+    add('eyeA',sph,'eye');add('eyeB',sph,'eye');add('jaw',sph,'base');add('hair',sph,'hair');
+    // 躯干肌肉
+    add('pecA',sph,'mus',['chest']);add('pecB',sph,'mus',['chest']);
+    for(let i=0;i<6;i++)add('ab'+i,sph,'mus',['core']);
+    add('oblA',sph,'mus',['core']);add('oblB',sph,'mus',['core']);
+    add('trap',sph,'mus',['back','shoulder']);add('latA',sph,'mus',['back']);add('latB',sph,'mus',['back']);add('erA',sph,'mus',['back']);add('erB',sph,'mus',['back']);
+    add('heart',sph,'heart',['cardio']);
+    // 骨骼
+    add('skull',sph,'bone');add('spine',cyl,'bone');add('pelvB',sph,'bone');
+    for(const s of['F','N']){
+      for(const n of['sh','el','hd','hp','kn'])add(n+s,sph,'base');for(const n of['ua','fa','th','sn'])add(n+s,cyl,'base');add('ft'+s,sph,'base');
+      add('delt'+s,sph,'mus',['shoulder']);add('bic'+s,sph,'mus',['arms']);add('tri'+s,sph,'mus',['arms']);add('fore'+s,sph,'mus',['arms']);
+      add('glu'+s,sph,'mus',['glute']);add('quad'+s,sph,'mus',['quad']);add('vl'+s,sph,'mus',['quad']);add('vm'+s,sph,'mus',['quad']);add('add'+s,sph,'mus');add('fore2'+s,sph,'mus',['arms']);add('calf2'+s,sph,'mus',['calf']);add('ham'+s,sph,'mus',['ham']);add('calf'+s,sph,'mus',['calf']);add('tib'+s,sph,'mus');
+      for(const n of['clav','hum','rad','fem','tibB'])add(n+s,cyl,'bone');
+    }
+    const c=r.domElement;
+    c.addEventListener('pointerdown',e=>{this.drag=[e.clientX,e.clientY];try{c.setPointerCapture(e.pointerId)}catch(x){}});
+    c.addEventListener('pointermove',e=>{if(!this.drag)return;this.yaw-=(e.clientX-this.drag[0])*.01;this.pitch=Math.min(1.1,Math.max(-.05,this.pitch+(e.clientY-this.drag[1])*.006));this.drag=[e.clientX,e.clientY];this.user=true});
+    const up=()=>this.drag=null;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+    c.addEventListener('dblclick',()=>{this.user=false;this.view()});
+    this.ro=new ResizeObserver(()=>this.size());
+  },
+  size(){const b=this.cur;if(!b)return;const w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix()},
+  view(){const e=this.e;if(!e)return;this.yaw=e.f?.35:.6;this.pitch=.14},
+  mount(box,id){
+    if(this.cur!==box){if(this.cur)this.ro.unobserve(this.cur);this.ro.observe(box);this.user=false}
+    box.innerHTML='';box.appendChild(this.r.domElement);box.dataset.ex3=id;this.cur=box;this.size();this.setEx(id,box.id!=='hero3');
+  },
+  apply(){
+    const e=this.e,hl=this.hl,xr=this.xray&&hl,mt=this.mat;
+    for(const k in this.p){
+      const m=this.p[k],{kind,mus}=m.userData,main=hl&&mus.some(x=>e.m.includes(x)),sub=!main&&hl&&mus.some(x=>e.s.includes(x));
+      if(kind==='base')m.material=xr?mt.glassB:mt.base;
+      else if(kind==='mus')m.material=main?this.hiM:sub?this.hiS:xr?mt.glassM:mt.mus;
+      else if(kind==='bone')m.visible=xr;
+      else if(kind==='eye')m.visible=false;
+      else if(kind==='hair')m.visible=!xr;
+      else if(kind==='heart'){m.visible=xr||main;m.material=main?this.hiM:sub?this.hiS:mt.heart}
+    }
+  },
+  setEx(id,hl=true){
+    const e=this.e=E[id];this.hl=hl;this.apply();this.setHi();
+    const xs=[],ys=[];for(const q of e.p)for(let i=0;i<22;i+=2){xs.push((q[i]-50)*.02);ys.push((94-q[i+1])*.02)}
+    const x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...ys)+.14;
+    this.fr={cx:(x0+x1)/2,cy:y1/2-.08,h:y1+.6,w:x1-x0+.8};
+    if(!this.user)this.view();
+  },
+  setXray(v){this.xray=v;store.set('xray2',v);if(this.e)this.apply()},
+  pose(q,t){
+    const T=this.T,V3=T.Vector3,e=this.e,P=this.p,front=!!e.f;
+    const W=(i,z=0)=>new V3((q[i*2]-50)*.02,(94-q[i*2+1])*.02,z),tq={};
+    const fin=m=>{m.matrixWorldNeedsUpdate=true};
+    const sph=(m,c,r)=>{m.matrix.compose(c,new T.Quaternion(),new V3(r,r,r));fin(m)};
+    const seg=(m,a,b,r)=>{const d=b.clone().sub(a),l=d.length()||1e-4;m.matrix.compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(new V3(0,1,0),d.divideScalar(l)),new V3(r,l,r));fin(m)};
+    const ell=(m,c,x,y,rx,ry,rz)=>{m.matrix.makeBasis(x,y,new V3().crossVectors(x,y)).scale(new V3(rx,ry,rz)).setPosition(c);fin(m)};
+    const zl=front?0:.085,za=front?0:.16;
+    const H=W(0),N=W(1),Pv=W(2),KF=W(3,-zl),FF=W(4,-zl),KN=W(5,zl),FN=W(6,zl),EF=W(7,-za),HF=W(8,-za),EN=W(9,za),HN=W(10,za);
+    const up=N.clone().sub(Pv),L=up.length();up.normalize();
+    const lat=(front?new V3(-1,0,0):new V3(0,0,1));lat.sub(up.clone().multiplyScalar(lat.dot(up))).normalize();
+    const fwd=new V3().crossVectors(up,lat).normalize(),bx=lat.clone().negate();
+    const SB=N.clone().addScaledVector(up,-.05),sgn=(A,B)=>(A.clone().sub(B).dot(lat)>=0?1:-1);
+    const SF=front?SB.clone().addScaledVector(lat,.15*sgn(EF,N)):SB.clone().addScaledVector(lat,-.15);
+    const SN=front?SB.clone().addScaledVector(lat,.15*sgn(EN,N)):SB.clone().addScaledVector(lat,.15);
+    const HPF=front?Pv.clone().addScaledVector(lat,.08*sgn(KF,Pv)):Pv.clone().addScaledVector(lat,-.085);
+    const HPN=front?Pv.clone().addScaledVector(lat,.08*sgn(KN,Pv)):Pv.clone().addScaledVector(lat,.085);
+    const bodyE=(m,tt,ox,of,rx,ry,rz)=>ell(m,N.clone().addScaledVector(up,-L*tt).addScaledVector(bx,ox).addScaledVector(fwd,of),bx,up,rx,ry,rz);
+    const pt=(v,y)=>v.clone().sub(y.clone().multiplyScalar(v.dot(y))),dir=(A,B)=>B.clone().sub(A).normalize();
+    const limbE=(m,A,B,tt,of,rx,fr,rz,ref=fwd,ox=0)=>{const y=B.clone().sub(A),l=y.length()||1e-4;y.divideScalar(l);let z=ref.clone().sub(y.clone().multiplyScalar(fwd.dot(y)));if(z.lengthSq()<1e-3){z=fwd.clone().sub(y.clone().multiplyScalar(fwd.dot(y)));if(z.lengthSq()<1e-3)z=up.clone().sub(y.clone().multiplyScalar(up.dot(y)))}z.normalize();const x=new V3().crossVectors(y,z);ell(m,A.clone().addScaledVector(y,l*tt).addScaledVector(z,of).addScaledVector(x,ox),x,y,rx,l*fr,rz)};
+    // 底层身体
+    bodyE(P.chest,.3,0,0,.15,L*.3,.095);bodyE(P.abs,.64,0,0,.115,L*.2,.08);ell(P.pelvis,Pv.clone().addScaledVector(up,.02),bx,up,.145,.095,.095);
+    const u=H.clone().sub(N).normalize();
+    seg(P.neck,N.clone().addScaledVector(up,-.02),N.clone().addScaledVector(u,.09),.05);
+    let fw;if(front)fw=new V3(0,0,1);else{const ux=q[0]-q[2],uy=q[1]-q[3],l=Math.hypot(ux,uy)||1;fw=new V3(-uy/l,-ux/l,0);if(e.fl)fw.negate()}
+    const hx=new V3().crossVectors(u,fw).normalize();ell(P.head,H.clone().addScaledVector(u,.005),hx,u,.082,.1,.092);ell(P.jaw,H.clone().addScaledVector(u,-.05).addScaledVector(fw,.024),hx,u,.06,.05,.064);ell(P.hair,H.clone().addScaledVector(u,.032).addScaledVector(fw,-.024),hx,u,.087,.082,.09);
+    const ev=front?new V3(1,0,0):new V3(0,0,1),eb=H.clone().addScaledVector(fw,.093).addScaledVector(u,.014);
+    sph(P.eyeA,eb.clone().addScaledVector(ev,.034),.012);sph(P.eyeB,eb.clone().addScaledVector(ev,-.034),.012);
+    // 躯干肌肉
+    bodyE(P.pecA,.22,.062,.058,.07,.056,.036);bodyE(P.pecB,.22,-.062,.058,.07,.056,.036);
+    [.47,.58,.69].forEach((tt,i)=>{bodyE(P['ab'+i*2],tt,.031,.066,.028,.031,.017);bodyE(P['ab'+(i*2+1)],tt,-.031,.066,.028,.031,.017)});
+    bodyE(P.oblA,.6,.094,.02,.03,.085,.05);bodyE(P.oblB,.6,-.094,.02,.03,.085,.05);
+    bodyE(P.trap,.08,0,-.035,.13,.09,.05);bodyE(P.latA,.36,.085,-.035,.055,.13,.042);bodyE(P.latB,.36,-.085,-.035,.055,.13,.042);
+    bodyE(P.erA,.72,.03,-.064,.025,.11,.024);bodyE(P.erB,.72,-.03,-.064,.025,.11,.024);
+    const beat=1+.1*Math.max(0,Math.sin(t/1000*Math.PI*2*1.6))**8;bodyE(P.heart,.3,-.025,.02,.04*beat,.046*beat,.036*beat);
+    // 骨骼
+    sph(P.skull,H,.078);seg(P.spine,N,Pv,.017);ell(P.pelvB,Pv,bx,up,.1,.045,.05);
+    const arm=(s,S,E2,Hd)=>{sph(P['sh'+s],S,.045);seg(P['ua'+s],S,E2,.028);sph(P['el'+s],E2,.03);seg(P['fa'+s],E2,Hd,.022);sph(P['hd'+s],Hd,.036);
+      const yU=dir(S,E2),pp=pt(dir(E2,Hd),yU),rU=pp.length()>.25?pp.normalize():fwd;tq['rU'+s]=rU;
+      limbE(P['delt'+s],S,E2,.1,0,.058,.2,.056,rU);limbE(P['bic'+s],S,E2,.55,.02,.032,.34,.032,rU);limbE(P['tri'+s],S,E2,.42,-.02,.036,.4,.034,rU);limbE(P['fore'+s],E2,Hd,.3,.006,.03,.36,.028,rU,.008);limbE(P['fore2'+s],E2,Hd,.34,-.004,.026,.32,.024,rU,-.01);
+      seg(P['clav'+s],N,S,.011);seg(P['hum'+s],S,E2,.013);seg(P['rad'+s],E2,Hd,.011)};
+    arm('F',SF,EF,HF);arm('N',SN,EN,HN);
+    const leg=(s,Hp,K,F,ki,fi)=>{sph(P['hp'+s],Hp,.062);seg(P['th'+s],Hp,K,.045);sph(P['kn'+s],K,.044);seg(P['sn'+s],K,F,.032);
+      let f;if(front)f=new V3(0,0,1);else{const dx=q[fi*2]-q[ki*2],dy=q[fi*2+1]-q[ki*2+1],l=Math.hypot(dx,dy)||1;f=new V3(dy/l,dx/l,0)}
+      const y=new V3(0,1,0);y.sub(f.clone().multiplyScalar(y.dot(f)));if(y.lengthSq()<1e-4)y.set(1,0,0);y.normalize();const x=new V3().crossVectors(y,f);
+      ell(P['ft'+s],F.clone().addScaledVector(f,.04),x,y,.042,.036,.098);tq['f'+s]=f;
+      ell(P['glu'+s],Hp.clone().addScaledVector(fwd,-.055).addScaledVector(up,-.01),bx,up,.07,.075,.06);
+      const yT=dir(Hp,K),yS=dir(K,F),pp=pt(yS,yT),bent=pp.length()>.25,rT=bent?pp.normalize().negate():fwd,rS=bent?pt(yT,yS).normalize():fwd;tq['rT'+s]=rT;tq['rS'+s]=rS;
+      limbE(P['quad'+s],Hp,K,.48,.026,.042,.44,.042,rT);limbE(P['vl'+s],Hp,K,.5,.008,.04,.42,.044,rT,.03);limbE(P['vm'+s],Hp,K,.72,.014,.034,.2,.034,rT,-.024);limbE(P['add'+s],Hp,K,.36,-.004,.03,.34,.036,rT,-.034);limbE(P['ham'+s],Hp,K,.52,-.03,.049,.4,.045,rT);
+      limbE(P['calf'+s],K,F,.28,-.024,.03,.28,.036,rS,.016);limbE(P['calf2'+s],K,F,.3,-.022,.03,.29,.036,rS,-.014);limbE(P['tib'+s],K,F,.45,.016,.024,.36,.022,rS);
+      seg(P['fem'+s],Hp,K,.016);seg(P['tibB'+s],K,F,.013)};
+    leg('F',HPF,KF,FF,3,4);leg('N',HPN,KN,FN,5,6);
+    if(this.real)this.poseReal(Object.assign(tq,{up,fwd,u,fw,P:Pv,SF,SN,EF,EN,HF,HN,PF:HPF,PN:HPN,KF,KN,AF:FF,AN:FN}));
+    const c=this.cam,fr=this.fr,tn=Math.tan(15*Math.PI/180),dist=Math.max(fr.h/(2*tn),fr.w/(2*tn*c.aspect))*1.08,tg=new V3(fr.cx,fr.cy,0);
+    c.position.set(tg.x+Math.sin(this.yaw)*Math.cos(this.pitch)*dist,tg.y+Math.sin(this.pitch)*dist,Math.cos(this.yaw)*Math.cos(this.pitch)*dist);c.lookAt(tg);
+    this.r.render(this.sc,c);
+  }
+};
+// ---------- 写实模型：自动绑骨 + 肌肉染色 ----------
+Object.assign(R3,{
+  real:false,uHi:{value:new Array(11).fill(0)},uP:{value:0},
+  loadModel(){
+    if(this.loading||!window.GLTFLoader)return;this.loading=true;
+    const urls=['models/ray.glb','/_blob/a3ecc6f8710cfa90cd2a9b55c05a59cb'],tryLoad=i=>{if(i>=urls.length)return;new GLTFLoader().load(urls[i],g=>{try{this.setupModel(g.scene)}catch(err){console.error(err)}},undefined,()=>tryLoad(i+1))};tryLoad(0);
+  },
+  setupModel(scene){
+    const T=this.T,V3=T.Vector3,SC=1.84/1.595;
+    const L=(x,y,z)=>[x,y,z],mir=a=>[-a[0],a[1],a[2]];
+    const J={pel:L(0,.87,.01),nec:L(0,1.35,0),hed:L(0,1.47,.02),top:L(0,1.6,.02),shL:L(.16,1.27,0),elL:L(.297,1.083,.015),wrL:L(.395,.95,.2),tipL:L(.468,.878,.225),hpL:L(.085,.84,.02),knL:L(.13,.455,.022),anL:L(.17,.081,.008),toL:L(.175,.02,.165)};
+    for(const k of Object.keys(J))if(k.endsWith('L'))J[k.slice(0,-1)+'R']=mir(J[k]);
+    this.J=J;
+    // 骨骼定义：名称、父、起点、终点、半径、侧
+    const B=[['hips',null,'pel','nec',.11,0],['head','hips','nec','top',.085,0]];
+    for(const s of['L','R']){const sd=s==='L'?1:-1;B.push(['ua'+s,'hips','sh'+s,'el'+s,.045,sd],['fa'+s,'ua'+s,'el'+s,'wr'+s,.035,sd],['hd'+s,'fa'+s,'wr'+s,'tip'+s,.025,sd],['th'+s,'hips','hp'+s,'kn'+s,.075,sd],['sn'+s,'th'+s,'kn'+s,'an'+s,.05,sd],['ft'+s,'sn'+s,'an'+s,'to'+s,.035,sd])}
+    this.B=B;const bones={},list=[];
+    for(const [n,p,a]of B){const b=new T.Bone();b.name=n;const pa=p?J[B.find(x=>x[0]===p)[2]]:[0,0,0];b.position.set((J[a][0]-pa[0])*SC,(J[a][1]-pa[1])*SC,(J[a][2]-pa[2])*SC);if(p)bones[p].add(b);bones[n]=b;list.push(b)}
+    this.bones=bones;const grp=this.model=new T.Group();grp.add(bones.hips);grp.updateMatrixWorld(true);
+    const skel=new T.Skeleton(list);
+    // 静止姿态坐标系
+    const V=a=>new V3(...a);this.rest={};
+    const fq=(d,r)=>{const y=d.clone().normalize(),z=r.clone().sub(y.clone().multiplyScalar(r.dot(y)));if(z.lengthSq()<1e-6)z.set(1,0,0);z.normalize();const x=new V3().crossVectors(y,z);return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))};
+    this.fq=fq;
+    for(const [n,,a,b]of B){const ref=n.startsWith('ft')?new V3(0,1,0):new V3(0,0,1);this.rest[n]=fq(V(J[b]).sub(V(J[a])),ref).invert()}
+    // 线段距离
+    const segD=(p,a,b)=>{const ab=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],ap=[p[0]-a[0],p[1]-a[1],p[2]-a[2]];let t=(ap[0]*ab[0]+ap[1]*ab[1]+ap[2]*ab[2])/(ab[0]**2+ab[1]**2+ab[2]**2);t=Math.max(0,Math.min(1,t));return Math.hypot(ap[0]-ab[0]*t,ap[1]-ab[1]*t,ap[2]-ab[2]*t)};
+    const segs=B.map(([n,,a,b,r,sd])=>[n==='hips'?[0,.74,.0]:J[a],J[b],r,sd]);
+    const meshes=[];scene.updateMatrixWorld(true);scene.traverse(o=>{if(o.isMesh)meshes.push(o)});
+    meshes.sort((a,b)=>(/body/.test(b.material.name)?1:0)-(/body/.test(a.material.name)?1:0));
+    let BP=null,BW=null,BI=null,BM=null,grid=null;const cell=.04,key=(x,y,z)=>`${Math.floor(x/cell)},${Math.floor(y/cell)},${Math.floor(z/cell)}`;
+    for(const o of meshes){
+      const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);
+      const pos=g.attributes.position,nor=g.attributes.normal,n=pos.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4),mg=new Float32Array(n);
+      const mn=o.material.name||'',headOnly=/hair|brow|iris/.test(mn);
+      for(let i=0;i<n;i++){
+        const p=[pos.getX(i),pos.getY(i),pos.getZ(i)];
+        if(headOnly){si[i*4]=1;sw[i*4]=1;continue}
+        if(grid&&/mask/.test(mn)){let best=-1,bd=1e9;const cx=Math.floor(p[0]/cell),cy=Math.floor(p[1]/cell),cz=Math.floor(p[2]/cell);
+          for(let r=1;r<=3&&best<0;r++){for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){const L=grid.get(`${cx+dx},${cy+dy},${cz+dz}`);if(L)for(const j of L){const dd=(BP[j*3]-p[0])**2+(BP[j*3+1]-p[1])**2+(BP[j*3+2]-p[2])**2;if(dd<bd){bd=dd;best=j}}}}
+          if(best>=0){for(let k=0;k<4;k++){si[i*4+k]=BI[best*4+k];sw[i*4+k]=BW[best*4+k]}mg[i]=BM[best];continue}}
+        const d=segs.map(([a,b,r,sd])=>(sd&&p[0]*sd<-.03)?9:segD(p,a,b)-r);
+        const dm=Math.min(...d);const ws=d.map((x,k)=>[k,x-dm<.05?Math.exp(-(x-dm)/.012):0]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+        const tot=ws.reduce((a,w)=>a+w[1],0);ws.forEach((w,k)=>{si[i*4+k]=w[0];sw[i*4+k]=w[1]/tot});
+        // 肌肉分区
+        const bn=B[ws[0][0]][0],nz=nor?nor.getZ(i):0,nx=nor?Math.abs(nor.getX(i)):0,y=p[1];
+        const sh=Math.min(Math.hypot(p[0]-J.shL[0],p[1]-J.shL[1],p[2]-J.shL[2]),Math.hypot(p[0]-J.shR[0],p[1]-J.shR[1],p[2]-J.shR[2]));
+        let id=0;
+        if((bn==='hips'||bn.startsWith('ua'))&&sh<.085&&y>1.2)id=2;
+        else if(bn==='hips'){if(y>1.31)id=0;else if(nz>.3)id=y>1.12&&Math.abs(p[0])<.17?1:y>.88?4:0;else if(nz<-.3)id=y>.98?5:y>.72?6:0;else id=y>.9&&y<1.1?4:y>=1.1&&y<1.28?5:0}
+        else if(/^(ua|fa)/.test(bn))id=3;
+        else if(bn.startsWith('th'))id=y>.74&&nz<-.2?6:nz<-.25?8:7;
+        else if(bn.startsWith('sn'))id=nz<-.05?9:0;
+        mg[i]=id;
+      }
+      if(/body/.test(mn)){BP=new Float32Array(n*3);for(let j=0;j<n;j++){BP[j*3]=pos.getX(j);BP[j*3+1]=pos.getY(j);BP[j*3+2]=pos.getZ(j)}BW=sw;BI=si;BM=mg;grid=new Map();for(let j=0;j<n;j++){const k=key(BP[j*3],BP[j*3+1],BP[j*3+2]);let L=grid.get(k);if(!L)grid.set(k,L=[]);L.push(j)}}
+      g.scale(SC,SC,SC);g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setAttribute('mg',new T.Float32BufferAttribute(mg,1));
+      const mat=o.material;
+      if(/hair/.test(mn)){mat.transparent=false;mat.alphaTest=.4;mat.depthWrite=true;mat.side=T.DoubleSide}
+      if(!headOnly){const self=this;mat.onBeforeCompile=sh=>{sh.uniforms.uHi=self.uHi;sh.uniforms.uP=self.uP;
+        sh.vertexShader='attribute float mg;\nflat varying float vMg;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMg=mg;');
+        sh.fragmentShader='uniform float uHi[11];uniform float uP;\nflat varying float vMg;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float h=uHi[int(vMg+.5)];if(h>.01){vec3 rc=h>.75?vec3(.82,.08,.05):vec3(.97,.42,.33);diffuseColor.rgb=mix(diffuseColor.rgb,rc,(h>.75?.68:.5)+.1*uP);}}')};mat.needsUpdate=true}
+      const sm=new T.SkinnedMesh(g,mat);sm.frustumCulled=false;sm.castShadow=true;sm.bind(skel,new T.Matrix4());grp.add(sm);
+    }
+    // 着地探针
+    const pr=[];const add=(b,p)=>pr.push([b,new V3(...p)]);
+    for(const s of['L','R']){const m=s==='L'?1:-1;
+      add('ft'+s,[.177*m,0,-.045]);add('ft'+s,[.175*m,0,.17]);add('sn'+s,[.13*m,.45,.075]);add('sn'+s,[.15*m,.3,-.06]);add('sn'+s,[.15*m,.3,.05]);
+      add('th'+s,[.11*m,.65,.1]);add('th'+s,[.1*m,.65,-.08]);add('hd'+s,J['tip'+s]);add('fa'+s,[.3*m,1.08,-.03]);add('fa'+s,J['wr'+s]);add('hips',[.09*m,.8,-.13]);add('hips',[.15*m,1.27,-.07])}
+    add('hips',[0,1.1,-.11]);add('hips',[0,1.18,.14]);add('hips',[0,.95,.1]);add('head',[0,1.47,-.1]);add('head',[0,1.6,0]);add('head',[0,1.44,.12]);add('head',[0,1.35,-.2]);
+    this.probes=pr.map(([b,p])=>{const j=J[B.find(x=>x[0]===b)[2]];return [b,p.multiplyScalar(SC).sub(new V3(...j).multiplyScalar(SC))]});
+    this.sc.add(grp);this.real=true;this.prim.visible=false;
+    const xr=document.getElementById('pl-xr');if(xr)xr.hidden=true;
+    if(this.e)this.setHi();
+  },
+  setHi(){const e=this.e,h=this.uHi.value;h.fill(0);if(!this.hl||!e)return;const id={chest:1,shoulder:2,arms:3,core:4,back:5,glute:6,quad:7,ham:8,calf:9};e.s.forEach(k=>{if(id[k])h[id[k]]=.5});e.m.forEach(k=>{if(id[k])h[id[k]]=1})},
+  poseReal(t){
+    const T=this.T,V3=T.Vector3,fq=this.fq,bo=this.bones,e=this.e,front=!!e.f;
+    const side=front?{N:'L',F:'R'}:{N:'R',F:'L'};
+    const W={};const set=(n,q)=>{W[n]=q};
+    const Q=(n,d,r)=>set(n,fq(d,r).multiply(this.rest[n]));
+    Q('hips',t.up,t.fwd);Q('head',t.u,t.fw);
+    for(const c of['F','N']){const s=side[c];
+      const S=t['S'+c],E2=t['E'+c],Hd=t['H'+c],Hp=t['P'+c],K=t['K'+c],F=t['A'+c];
+      Q('ua'+s,E2.clone().sub(S),t['rU'+c]);Q('fa'+s,Hd.clone().sub(E2),t['rU'+c]);Q('hd'+s,Hd.clone().sub(E2),t['rU'+c]);
+      Q('th'+s,K.clone().sub(Hp),t['rT'+c]);Q('sn'+s,F.clone().sub(K),t['rS'+c]);Q('ft'+s,t['f'+c],new V3(0,1,0));
+    }
+    for(const [n,p]of this.B){const q=W[n].clone();if(p)q.premultiply(W[p].clone().invert());bo[n].quaternion.copy(q)}
+    const root=bo.hips;root.position.copy(t.P);this.model.updateMatrixWorld(true);
+    let my=1e9;const tmp=new V3();for(const [b,lp]of this.probes){tmp.copy(lp).applyMatrix4(bo[b].matrixWorld);my=Math.min(my,tmp.y)}
+    root.position.y-=my;this.model.updateMatrixWorld(true);
+  }
+});
+
+const show3D=(box,id)=>{box.dataset.ex3=id;if(R3.init())R3.mount(box,id);else{box.innerHTML=fig(id)}};
+window.addEventListener('three-ready',()=>{const b=!$('#player').hidden?$('#pl-fig'):$('#ex3')||$('#hero3');if(b&&b.dataset.ex3)show3D(b,b.dataset.ex3)});
+
+const PLANS=[
+{id:'hiit7',name:'7 分钟经典 HIIT',lvl:3,desc:'经典 7 分钟循环，全身快速燃脂，时间紧时的首选。',ids:['jack','wall','pushup','crunch','squat','plank','high','lunge','mountain','burpee'],work:30,rest:10,rounds:1},
+{id:'base',name:'新手全身入门',lvl:1,desc:'动作简单、节奏温和，适合刚开始或恢复训练。',ids:['circle','jack','squat','pushup','bridge','plank','lunge','superman','fold'],work:35,rest:20,rounds:2},
+{id:'core',name:'核心燃脂',lvl:2,desc:'腹、背、臀一起练，改善久坐后的腰背无力。',ids:['crunch','mountain','plank','birddog','superman','bridge'],work:40,rest:20,rounds:3},
+{id:'legs',name:'下肢力量',lvl:2,desc:'深蹲、弓步为主，练腿也练心肺。',ids:['squat','lunge','bridge','wall','rope','high'],work:40,rest:20,rounds:2},
+{id:'family',name:'全家一起动',lvl:1,desc:'跳跃和模仿类动作，大人小孩都能跟上。',ids:['jack','rope','high','squat','circle','superman'],work:30,rest:15,rounds:2},
+{id:'wake',name:'久坐唤醒拉伸',lvl:1,desc:'工作间隙几分钟，松开肩颈、脊柱和腿后侧。',ids:['circle','side','catcow','fold','child','birddog'],work:45,rest:5,rounds:1},
+{id:'night',name:'睡前放松',lvl:1,desc:'慢节奏呼吸配合拉伸，帮身体安静下来。',ids:['catcow','child','fold','side','bridge'],work:60,rest:5,rounds:1}
+];
+let mine=store.get('mine',[]).filter(p=>p&&Array.isArray(p.ids)&&p.ids.every(i=>E[i]));
+let logs=store.get('log',[]);
+let goal=store.get('goal',3);
+let tune=store.get('tune',{});
+const allPlans=()=>[...mine,...PLANS];
+const getPlan=id=>{const p=allPlans().find(x=>x.id===id);return p?{...p,...(tune[id]||{})}:null};
+
+// ---------- 运动女生插画 ----------
+const SK='#8aa0bb',SK2='#6c829c',HR='#8aa0bb',TOP='#7d93ae',LEG='#8aa0bb',LEG2='#6c829c';
+const fig=(id,cls='')=>`<svg class="fs ${cls}" viewBox="0 -8 100 106" data-ex="${id}" aria-hidden="true"><line class="gnd" x1="2" y1="94.6" x2="98" y2="94.6"/>
+<polyline data-k="lf" stroke="${LEG2}" stroke-width="6.4"/><line data-k="sf" stroke="${SK2}" stroke-width="4.4"/>
+<polyline data-k="af" stroke="${SK2}" stroke-width="3.9"/><circle data-k="hf" r="2.1" fill="${SK2}"/>
+<path data-k="pt" stroke="none"/>
+<path data-k="tb" fill="${LEG}" stroke="${LEG}" stroke-width="1.6"/><path data-k="tt" fill="${TOP}" stroke="${TOP}" stroke-width="1.6"/>
+<polyline data-k="ln" stroke="${LEG}" stroke-width="6.4"/><line data-k="sn" stroke="${SK}" stroke-width="4.4"/>
+<line data-k="nk" stroke="${SK}" stroke-width="3.4"/>
+<circle data-k="hr" r="6.4" fill="${HR}"/><circle data-k="fc" r="5.4" fill="${SK}"/>
+<circle data-k="e1" r="0"/><circle data-k="e2" r="0"/><circle data-k="ti" r="0"/>
+<polyline data-k="an" stroke="${SK}" stroke-width="3.9"/><circle data-k="hn" r="2.1" fill="${SK}"/></svg>`;
+const V={a:(p,q)=>[p[0]+q[0],p[1]+q[1]],s:(p,q)=>[p[0]-q[0],p[1]-q[1]],m:(p,k)=>[p[0]*k,p[1]*k],n:p=>{const l=Math.hypot(p[0],p[1])||1;return[p[0]/l,p[1]/l]}};
+const f1=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+function pose(svg,q,e){
+  const r=svg._r||(svg._r=Object.fromEntries([...svg.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x])));
+  const at=(el,o)=>{for(const k in o)el.setAttribute(k,o[k])};
+  const [H,N,P,KF,FF,KN,FN,EF,HF,EN,HN]=[...Array(11)].map((_,i)=>[q[i*2],q[i*2+1]]);
+  const {a,s,m,n}=V,front=!!e.f;
+  const ax=n(s(P,N)),nx=[-ax[1],ax[0]],S=a(N,m(ax,2.4)),W=a(N,m(s(P,N),.6));
+  const [w1,w2,w3]=front?[5.4,3.9,5.6]:[4.3,3.4,4.6];
+  at(r.tt,{d:`M${f1(a(N,m(nx,w1)))}L${f1(a(W,m(nx,w2)))}L${f1(s(W,m(nx,w2)))}L${f1(s(N,m(nx,w1)))}Z`});
+  at(r.tb,{d:`M${f1(a(W,m(nx,w2)))}L${f1(a(P,m(nx,w3)))}L${f1(s(P,m(nx,w3)))}L${f1(s(W,m(nx,w2)))}Z`});
+  at(r.lf,{points:`${f1(P)} ${f1(KF)} ${f1(FF)}`});at(r.ln,{points:`${f1(P)} ${f1(KN)} ${f1(FN)}`});
+  const shoe=(K,F,el)=>{if(front){at(el,{x1:F[0]-1.6,y1:F[1]+.6,x2:F[0]+1.6,y2:F[1]+.6});return}const d=n(s(F,K)),sd=[d[1],-d[0]];const A=s(F,m(sd,1.2)),B=a(F,m(sd,3.2));at(el,{x1:A[0],y1:A[1],x2:B[0],y2:B[1]})};
+  shoe(KF,FF,r.sf);shoe(KN,FN,r.sn);
+  const sh=E=>{if(!front)return S;const d=s(E,N),sg=d[0]*nx[0]+d[1]*nx[1]>=0?1:-1;return a(a(N,m(nx,sg*(w1-1.2))),m(ax,1.6))};
+  at(r.af,{points:`${f1(sh(EF))} ${f1(EF)} ${f1(HF)}`});at(r.an,{points:`${f1(sh(EN))} ${f1(EN)} ${f1(HN)}`});
+  at(r.hf,{cx:HF[0],cy:HF[1]});at(r.hn,{cx:HN[0],cy:HN[1]});
+  const u=n(s(H,N));let fw=[-u[1],u[0]];if(e.fl)fw=m(fw,-1);
+  const NK=a(N,m(u,4.5));at(r.nk,{x1:N[0],y1:N[1],x2:NK[0],y2:NK[1]});
+  if(front){
+    const hr=a(H,m(u,1.9)),fc=s(H,m(u,.9)),p0=a(H,m(u,5)),c=a(a(H,m(fw,10)),m(u,3)),p1=s(a(H,m(fw,8.5)),m(u,7));
+    at(r.hr,{cx:hr[0],cy:hr[1],r:6.7});at(r.fc,{cx:fc[0],cy:fc[1],r:5.1});at(r.pt,{d:`M${f1(p0)}Q${f1(c)} ${f1(p1)}`});
+    const e1=s(a(fc,m(fw,2.1)),m(u,.2)),e2=s(s(fc,m(fw,2.1)),m(u,.2));at(r.e1,{cx:e1[0],cy:e1[1]});at(r.e2,{cx:e2[0],cy:e2[1]});
+    const ti=a(a(H,m(u,4.6)),m(fw,2.6));at(r.ti,{cx:ti[0],cy:ti[1]});
+  }else{
+    const hr=a(s(H,m(fw,1.2)),m(u,.6)),fc=s(a(H,m(fw,1)),m(u,.3)),p0=a(s(H,m(fw,4.6)),m(u,3)),c=a(s(H,m(fw,11)),m(u,2)),p1=s(s(H,m(fw,12)),m(u,4));
+    at(r.hr,{cx:hr[0],cy:hr[1],r:6.4});at(r.fc,{cx:fc[0],cy:fc[1],r:5.4});at(r.pt,{d:`M${f1(p0)}Q${f1(c)} ${f1(p1)}`});
+    const e1=a(a(H,m(fw,3.7)),m(u,.6));at(r.e1,{cx:e1[0],cy:e1[1]});
+    at(r.ti,{cx:p0[0],cy:p0[1]});
+  }
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function frame(t){
+  for(const s of document.querySelectorAll('svg[data-ex]')){
+    if(!s.getClientRects().length) continue;
+    const e=E[s.dataset.ex];if(!e)continue;
+    let k=(s.dataset.still||reduce.matches)?(e.sp<.3?0:1):(1-Math.cos(t/1000*e.sp*Math.PI*2))/2;
+    const [A,B]=e.p;pose(s,A.map((a,i)=>a+(B[i]-a)*k),e);
+  }
+  const b=R3.cur;if(R3.ok&&b&&b.isConnected&&b.getClientRects().length&&R3.e){const e=R3.e,pst=b.id==='pl-fig'&&S.st&&S.st[S.i],tt=pst&&pst.t==='work'?(pst.sec-S.left)*1000:t;const k=(reduce.matches)?(e.sp<.3?0:1):(1-Math.cos(tt/1000*e.sp*Math.PI*2))/2;const [A,B]=e.p;R3.hiM.emissiveIntensity=.12+.12*Math.sin(t/260);R3.uP.value=.5+.5*Math.sin(t/260);R3.pose(A.map((a,i)=>a+(B[i]-a)*k),t)}
+  requestAnimationFrame(frame);
+}
+
+// ---------- 工具 ----------
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function steps(p){
+  const st=[{t:'prep',sec:10,ex:p.ids[0]}],n=p.ids.length;
+  for(let r=0;r<p.rounds;r++)for(let i=0;i<n;i++){
+    st.push({t:'work',sec:p.work,ex:p.ids[i],r,i});
+    const last=r===p.rounds-1&&i===n-1;
+    if(!last){const rs=i===n-1?Math.max(p.rest,30):p.rest;if(rs>0)st.push({t:'rest',sec:rs,ex:p.ids[(i+1)%n]});}
+  }
+  return st;
+}
+const mins=p=>Math.round(steps(p).reduce((a,s)=>a+s.sec,0)/60);
+const lvl=n=>'●'.repeat(n)+'○'.repeat(3-n);
+
+// ---------- 训练计划页 ----------
+function weekDays(){const d=new Date(),w=(d.getDay()+6)%7,m=new Date(d);m.setDate(d.getDate()-w);return [...Array(7)].map((_,i)=>{const x=new Date(m);x.setDate(m.getDate()+i);return x})}
+function renderPlans(){
+  const today=ymd(new Date()),wd=weekDays(),wk=wd.map(ymd);
+  const wl=logs.filter(l=>wk.includes(l.d));
+  const doneToday=logs.filter(l=>l.d===today).reduce((a,l)=>a+l.min,0);
+  const rec=PLANS[(new Date().getDay()+(doneToday?1:0))%PLANS.length];
+  const rp=getPlan(rec.id);
+  $('#hero').innerHTML=`<div class="today"><div><div class="tag">${doneToday?`今天已练 ${doneToday} 分钟，再来一组？`:'今日推荐'}</div><h1>${esc(rp.name)}</h1><div class="meta">约 ${mins(rp)} 分钟 · ${rp.ids.length} 个动作 × ${rp.rounds} 轮</div><button class="go" data-start="${rp.id}">开始跟练</button> <button class="go" style="background:#ffffff26;color:#fff;box-shadow:none" data-open="${rp.id}">看详情</button></div><div class="figbox v3" id="hero3" data-id="${rp.ids[0]}"></div></div>
+  <div class="week"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>本周</b><span class="small mute">目标 ${goal} 次</span></div>
+  <div class="wk">${wd.map((d,i)=>{const k=ymd(d),on=logs.some(l=>l.d===k);return `<div class="${on?'on':''} ${k===today?'td':''}"><span>${'一二三四五六日'[i]}</span><i>${d.getDate()}</i></div>`}).join('')}</div>
+  <div class="stats"><div class="stat"><div class="num">${new Set(wl.map(l=>l.d)).size}</div><span>练习天数</span></div><div class="stat"><div class="num">${wl.reduce((a,l)=>a+l.min,0)}</div><span>本周分钟</span></div><div class="stat"><div class="num">${streak()}</div><span>连续天数</span></div></div></div>`;
+  $('#plans').innerHTML=allPlans().map(x=>{const p=getPlan(x.id);return `<button class="card" data-open="${esc(p.id)}"><div class="strip">${p.ids.slice(0,4).map(i=>`<div>${fig(i)}</div>`).join('')}</div><h3>${esc(p.name)}${p.mine?'<span class="mine">我的</span>':''}</h3><p>${esc(p.desc||'')}</p><div class="pill"><span><b class="num" style="font-size:18px">${mins(p)}</b> 分钟</span><span>${p.ids.length} 个动作 × ${p.rounds} 轮</span>${p.lvl?`<span class="lvl">${lvl(p.lvl)}</span>`:''}</div></button>`}).join('');
+  heroMount();
+}
+function openPlan(id){
+  const p=getPlan(id);if(!p)return;
+  const row=(k,label,unit,step)=>`<div class="step"><span>${label}</span><span class="ctl"><button class="ib" data-tune="${k}" data-d="${-step}">−</button><span class="num">${p[k]}${unit}</span><button class="ib" data-tune="${k}" data-d="${step}">+</button></span></div>`;
+  sheet(`<button class="x" data-close aria-label="关闭">×</button><h2>${esc(p.name)}</h2><p class="mute" style="margin:0">${esc(p.desc||'')}</p>
+  ${planMap(p)}<div class="mini">${p.ids.map((i,n)=>`<div><div class="fb">${fig(i)}</div>${n+1}. ${E[i].n}</div>`).join('')}</div>
+  ${row('work','每个动作','秒',5)}${row('rest','动作间休息','秒',5)}${row('rounds','轮数','',1)}
+  <div class="btns" style="align-items:center"><button class="go dark" data-start="${esc(p.id)}">开始 · 约 ${mins(p)} 分钟</button>${p.mine?`<button class="ghost" data-del="${esc(p.id)}">删除这个计划</button>`:''}${tune[id]?`<button class="ghost" data-reset="${esc(p.id)}">恢复默认</button>`:''}</div>`,id);
+}
+let sheetPlan=null;
+function sheet(html,pid){sheetPlan=pid||null;$('#sheet-in').innerHTML=html;$('#sheet').hidden=false}
+function closeSheet(){$('#sheet').hidden=true;sheetPlan=null;heroMount()}
+function heroMount(){const b=$('#hero3');if(b)show3D(b,b.dataset.id)}
+function planMap(p){const c={};p.ids.forEach(i=>{E[i].m.forEach(k=>c[k]=(c[k]||0)+2);E[i].s.forEach(k=>c[k]=(c[k]||0)+1)});const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);const top=ks.filter(k=>c[k]>=Math.max(2,c[ks[0]]*.5));const pe={m:top,s:ks.filter(k=>!top.includes(k)),c:''};return `<div class="exd" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center">${bodyMap(pe)}<div class="tg">${tags(pe)}</div></div>`}
+
+// ---------- 动作库 ----------
+let cat='全部';
+function renderLib(){
+  $('#cats').innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-cat="${c}">${c}</button>`).join('');
+  $('#lib').innerHTML=EX.filter(e=>cat==='全部'||e.c===cat).map(e=>`<button class="ex" data-ex-open="${e.id}"><div class="fb">${fig(e.id)}</div><b>${e.n}</b><span class="tgx">${e.m.map(k=>MU[k]).join(' · ')}</span></button>`).join('');
+}
+function openEx(id){const e=E[id];sheet(`<button class="x" data-close aria-label="关闭">×</button><h2>${e.n}</h2><span class="mute">${e.c}</span><div class="exd"><div class="v3" id="ex3"></div><div class="side">${bodyMap(e)}<div class="tg">${tags(e)}</div></div></div><p>${e.cue}</p><div class="btns"><button class="go dark" data-single="${id}">单练 1 分钟</button><button class="ghost" data-add="${id}">加入自定义</button></div><p class="small mute">拖动人物可旋转查看，双击回到默认角度。</p>`);show3D($('#ex3'),id)}
+
+// ---------- 自定义 ----------
+let C=store.get('draft',{name:'我的训练',ids:[],work:40,rest:15,rounds:2});
+C.ids=(C.ids||[]).filter(i=>E[i]);
+function renderCustom(){
+  $('#c-name').value=C.name;
+  $('#c-list').innerHTML=C.ids.length?C.ids.map((i,n)=>`<div class="row"><span class="num mute" style="width:1.4em">${n+1}</span><div class="mf">${fig(i)}</div><span class="nm">${E[i].n}</span><button class="ib" data-mv="${n}" data-d="-1" aria-label="上移">↑</button><button class="ib" data-mv="${n}" data-d="1" aria-label="下移">↓</button><button class="ib" data-rm="${n}" aria-label="移除">×</button></div>`).join(''):'<div class="empty">还没有动作，从右边点选加入</div>';
+  const r=(k,l,u,s)=>`<div class="step"><span>${l}</span><span class="ctl"><button class="ib" data-ct="${k}" data-d="${-s}">−</button><span class="num">${C[k]}${u}</span><button class="ib" data-ct="${k}" data-d="${s}">+</button></span></div>`;
+  $('#c-steps').innerHTML=r('work','每个动作','秒',5)+r('rest','休息','秒',5)+r('rounds','轮数','',1)+(C.ids.length?`<p class="small mute">合计约 ${mins(C)} 分钟</p>`:'');
+  $('#c-add').innerHTML=CATS.slice(1).map(c=>`<div class="small mute" style="margin:10px 0 6px">${c}</div><div class="addl">${EX.filter(e=>e.c===c).map(e=>`<button data-add="${e.id}">+ ${e.n}</button>`).join('')}</div>`).join('');
+  store.set('draft',C);
+}
+const clamp=(k,v)=>k==='rounds'?Math.min(10,Math.max(1,v)):k==='rest'?Math.min(120,Math.max(0,v)):Math.min(300,Math.max(10,v));
+
+// ---------- 记录 ----------
+function streak(){const set=new Set(logs.map(l=>l.d));const d=new Date();if(!set.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderLog(){
+  const wk=weekDays().map(ymd),wl=logs.filter(l=>wk.includes(l.d));
+  $('#l-stats').innerHTML=[[new Set(wl.map(l=>l.d)).size+' / '+goal,'本周天数 / 目标'],[wl.reduce((a,l)=>a+l.min,0),'本周分钟'],[streak(),'连续天数'],[logs.length,'累计次数'],[logs.reduce((a,l)=>a+l.min,0),'累计分钟']].map(([v,l])=>`<div class="stat"><div class="num">${v}</div><span>${l}</span></div>`).join('');
+  $('#goal').textContent=goal+' 次';
+  const end=new Date(),w=(end.getDay()+6)%7,start=new Date(end);start.setDate(end.getDate()-w-21);
+  const by={};logs.forEach(l=>by[l.d]=(by[l.d]||0)+l.min);
+  $('#heat').innerHTML='一二三四五六日'.split('').map(c=>`<span class="small mute" style="text-align:center">${c}</span>`).join('')+[...Array(28)].map((_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d),m=by[k]||0;return `<i class="${m?m<10?'l1':m<25?'l2':'l3':''} ${k===ymd(end)?'td':''}" title="${k} ${m} 分钟"></i>`}).join('');
+  $('#log').innerHTML=logs.length?logs.slice().reverse().slice(0,30).map((l,j)=>`<li><span class="num">${l.min}′</span><span class="nm">${esc(l.plan)}<br><span class="small mute">${esc(l.d)} · ${l.n||0} 个动作${l.early?' · 提前结束':''}</span></span><button class="ib" data-dl="${logs.length-1-j}" aria-label="删除">×</button></li>`).join(''):'<li class="mute">还没有记录，练完一次就会出现在这里。</li>';
+}
+
+// ---------- 跟练播放器 ----------
+const S={};let timer=null,actx=null,wake=null,voiceOn=store.get('voice',true);
+function beep(f=880,d=.12){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+let zh=null;function pickVoice(){try{zh=speechSynthesis.getVoices().find(v=>/^zh(-|_)?(CN|Hans)?/i.test(v.lang))||null}catch(e){}}
+function say(t){if(!voiceOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zh)u.voice=zh;u.rate=1.05;u.onstart=()=>MUS.duckOn(true);u.onend=u.onerror=()=>MUS.duckOn(false);speechSynthesis.speak(u)}catch(e){}}
+// ---------- 背景音乐（实时合成） ----------
+const MUS={styles:['动感','轻松','关'],style:store.get('mstyle',0),ph:'prep',run:false,step:0,next:0,iv:null,noise:null,
+  get on(){return this.style<2},
+  init(){if(!actx||this.out)return;const c=actx;this.out=c.createGain();this.out.gain.value=.0;this.duck=c.createGain();this.duck.gain.value=1;this.out.connect(this.duck).connect(c.destination);
+    const n=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n},
+  start(){if(!actx)return;this.init();this.run=true;this.step=0;this.next=actx.currentTime+.1;this.fade(this.on?.32:0,.6);clearInterval(this.iv);this.iv=setInterval(()=>this.sched(),25)},
+  stop(){this.run=false;clearInterval(this.iv);this.iv=null;if(this.out)this.fade(0,.4)},
+  pause(p){if(!this.out)return;if(p){this.run=false;clearInterval(this.iv);this.fade(0,.2)}else{this.run=true;this.next=actx.currentTime+.08;this.fade(this.on?.32:0,.3);clearInterval(this.iv);this.iv=setInterval(()=>this.sched(),25)}},
+  fade(v,t){try{const g=this.out.gain,now=actx.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(v,now+t)}catch(e){}},
+  duckOn(on){if(!this.duck)return;try{const g=this.duck.gain,now=actx.currentTime;g.cancelScheduledValues(now);g.setTargetAtTime(on?.3:1,now,.08)}catch(e){}},
+  cycle(){this.style=(this.style+1)%3;store.set('mstyle',this.style);if(this.out)this.fade(this.on?.32:0,.3);return this.styles[this.style]},
+  bpm(){const s=this.style,p=this.ph;return s===0?(p==='work'?128:p==='rest'?92:110):(p==='work'?100:80)},
+  sched(){if(!this.run||!this.on)return;const c=actx,sp=60/this.bpm()/4;if(this.next<c.currentTime-.05)this.next=c.currentTime+.05;while(this.next<c.currentTime+.15){this.play(this.step,this.next,sp);this.next+=sp;this.step=(this.step+1)%64}},
+  // 和弦：Am F C G
+  CH:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],
+  hz:m=>440*2**((m-69)/12),
+  tone(type,f,t,dur,vol,cut=3000,atk=.005){const c=actx,o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(fl).connect(g).connect(this.out);o.start(t);o.stop(t+dur+.05)},
+  kick(t,v=1){const c=actx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(this.out);o.start(t);o.stop(t+.3)},
+  nz(t,dur,vol,type,f){const c=actx,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(this.out);s.start(t);s.stop(t+dur+.02)},
+  play(st,t,sp){
+    const ch=this.CH[Math.floor(st/16)%4],b=st%16,p=this.ph,H=this.hz;
+    if(this.style===0){
+      if(p==='work'){
+        if(b%4===0)this.kick(t,.9);
+        if(b%4===2)this.nz(t,.05,.22,'highpass',7000);
+        if(b===4||b===12)this.nz(t,.14,.32,'bandpass',1800);
+        if(b%2===1)this.tone('sawtooth',H(ch[0]-12),t,sp*1.6,.16,700);
+        if(b%2===0)this.tone('square',H(ch[(b/2)%3]+12),t,sp*1.2,.035,2600);
+      }else if(p==='prep'){
+        if(b%4===0)this.kick(t,.5);if(b%2===1)this.nz(t,.04,.12,'highpass',7000);
+        if(b%4===2)this.tone('sawtooth',H(ch[0]-12),t,sp*2,.1,500);
+      }else{
+        if(b===0)ch.forEach(m=>this.tone('sine',H(m),t,sp*15,.07,1500,.4));
+        if(b%4===0)this.tone('triangle',H(ch[(b/4)%3]+12),t,sp*3,.03,2000,.02);
+      }
+    }else{
+      const sw=b%2===1?sp*.18:0;t+=sw;
+      if(p!=='rest'){
+        if(b===0||b===10)this.kick(t,.6);
+        if(b===4||b===12)this.nz(t,.1,.14,'bandpass',2200);
+        if(b%2===0)this.nz(t,.03,.07,'highpass',8000);
+        if(b===0||b===8)this.tone('sine',H(ch[0]-24),t,sp*7,.22,400,.01);
+      }
+      if(b===0)[...ch,ch[0]+11].forEach(m=>this.tone('triangle',H(m),t,sp*(p==='rest'?15:7),p==='rest'?.05:.045,1200,.03));
+      if(p==='rest'&&b===8)this.tone('sine',H(ch[2]+12),t,sp*6,.03,1800,.1);
+    }
+  },
+  jingle(){if(!actx||!this.out)return;this.init();const t=actx.currentTime+.05;this.fade(.32,.05);[72,76,79,84].forEach((m,i)=>this.tone('triangle',this.hz(m),t+i*.12,.5,.12,4000));setTimeout(()=>this.fade(0,.8),1200)}
+};
+window.MUS=MUS;
+
+async function lock(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+function startPlan(p){
+  closeSheet();
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  pickVoice();
+  Object.assign(S,{p,st:steps(p),i:0,left:0,run:true,active:0,total:0,last:performance.now(),half:false,said:-1});
+  S.total=S.st.reduce((a,s)=>a+s.sec,0);
+  $('#player').hidden=false;$('#pl-main').hidden=false;$('#pl-ctrl').hidden=false;$('#pl-done').hidden=true;
+  $('#pl-xr').setAttribute('aria-pressed',R3.xray);$('#pl-voice').setAttribute('aria-pressed',voiceOn);
+  document.body.style.overflow='hidden';lock();enter(0);setPlay(true);MUS.start();$('#pl-mus').textContent='音乐·'+MUS.styles[MUS.style];$('#pl-mus').setAttribute('aria-pressed',MUS.on);
+  clearInterval(timer);timer=setInterval(tick,100);
+}
+function enter(i){
+  const st=S.st[i],e=E[st.ex];S.i=i;S.left=st.sec;S.half=false;S.said=-1;S.rep=0;
+  const n=S.p.ids.length,ix=st.t==='work'?st.i:S.p.ids.indexOf(st.ex);
+  $('#player').dataset.ph=st.t;MUS.ph=st.t;
+  $('#pl-idx').textContent=`${ix+1}/${n}`;
+  $('#pl-name').textContent=e.n;
+  $('#pl-ph').innerHTML=st.t==='prep'?'<b>准备</b> · 第一个动作':st.t==='rest'?'<b>休息</b> · 下一个动作':`<b>开始</b> · ${e.c}`;
+  $('#pl-seg').innerHTML=S.p.ids.map((_,k)=>`<i class="${k<ix||(k===ix&&st.t==='rest'&&false)?'d':''}">${k===ix?'<b id="pl-sb"></b>':''}</i>`).join('');
+  show3D($('#pl-fig'),st.ex);$('#pl-map').innerHTML=bodyMap(e);$('#pl-tg').innerHTML=tags(e);
+  $('#pl-cue').textContent=e.cue;
+  const r=st.t==='work'?st.r:(S.st.slice(i).find(s=>s.t==='work')||{r:S.p.rounds-1}).r;
+  $('#pl-set').innerHTML=`${r+1}/${S.p.rounds}<small>组</small>`;
+  const nx=S.st.slice(i+1).find(s=>s.t==='work');
+  $('#pl-next').textContent=st.t==='work'&&nx?'接下来：'+E[nx.ex].n:'';
+  S.target=st.t==='work'&&e.sp>=.3?Math.max(1,Math.round(st.sec*e.sp)):0;
+  if(st.t==='prep')say('准备开始，第一个动作，'+e.n);
+  else if(st.t==='work')say('开始，'+e.n+(S.target?`，目标 ${S.target} 次`:'，保持住'));
+  else say(`休息 ${st.sec} 秒，下一个，${e.n}`);
+  draw();
+}
+const mmss=s=>`${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}`;
+function draw(){
+  const st=S.st[S.i],el=st.sec-S.left,e=E[st.ex];
+  $('#pl-time').textContent=mmss(Math.max(0,Math.ceil(S.left)));
+  let pct,txt;
+  if(st.t==='work'&&S.target){const rep=Math.min(S.target,Math.floor(el*e.sp));pct=rep/S.target;txt=`${rep}/${S.target}<small>次</small>`;if(rep>S.rep){S.rep=rep;if(e.sp<=.6&&rep<S.target)say(String(rep))}}
+  else if(st.t==='work'){pct=el/st.sec;txt=`${Math.floor(el)}/${st.sec}<small>秒 · 保持</small>`}
+  else{pct=el/st.sec;txt=st.t==='rest'?'休息中<small>调整呼吸</small>':'准备<small>马上开始</small>'}
+  $('#pl-rbar').style.width=(100*pct).toFixed(1)+'%';$('#pl-reps').innerHTML=txt;
+  const sb=$('#pl-sb');if(sb)sb.style.width=(st.t==='work'?100*el/st.sec:0).toFixed(1)+'%';
+}
+function tick(){
+  const now=performance.now(),dt=(now-S.last)/1000;S.last=now;if(!S.run)return;
+  const st=S.st[S.i];S.left-=dt;if(st.t==='work')S.active+=dt;
+  const c=Math.ceil(S.left);
+  if(c<=3&&c>=1&&c!==S.said){S.said=c;beep(660)}
+  if(st.t==='work'&&st.sec>=30&&!S.half&&S.left<=st.sec/2&&S.left>4){S.half=true;say('坚持住，已经一半了')}
+  if(S.left<=0){beep(1046,.3);if(S.i<S.st.length-1)enter(S.i+1);else finish(false);return}
+  draw();
+}
+function setPlay(on){if(S.run!==undefined&&S.run!==on)MUS.pause(!on);S.run=on;S.last=performance.now();$('#pl-ico').innerHTML=on?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M7 4v16l13-8z"/>';$('#pl-play').setAttribute('aria-label',on?'暂停':'继续');for(const s of [$('#pl-fig'),$('#pl-fig svg')])if(s){if(on)delete s.dataset.still;else s.dataset.still=1}if(!on)try{speechSynthesis.cancel()}catch(e){}}
+function finish(early){
+  clearInterval(timer);S.run=false;MUS.stop();if(!early&&MUS.on)setTimeout(()=>MUS.jingle(),450);
+  const n=S.st.slice(0,S.i+(early?0:1)).filter(s=>s.t==='work').length,min=Math.max(1,Math.round(S.active/60));
+  const saved=!early||S.active>=60;
+  if(saved){logs.push({d:ymd(new Date()),plan:S.p.name,min,n,early:early||undefined});store.set('log',logs)}
+  if(!early)say('训练完成，做得很好！');
+  $('#pl-main').hidden=true;$('#pl-ctrl').hidden=true;$('#pl-done').hidden=false;$('#player').dataset.ph='work';
+  $('#pl-done').innerHTML=`<div class="ph">${early?'提前结束':'完成'}</div><h1>${early?'下次继续':'做得好！'}</h1><div class="stats"><div class="stat"><div class="num">${Math.floor(S.active/60)}:${pad(Math.round(S.active%60))}</div><span>运动时间</span></div><div class="stat"><div class="num">${n}</div><span>完成动作</span></div><div class="stat"><div class="num">${streak()}</div><span>连续天数</span></div></div><p style="color:#6b7280">${saved?'已记入打卡记录':'不足 1 分钟，未记录'}</p><div class="btns"><button class="go dark" style="background:#1d1f24;color:#fff" id="pl-again">再练一次</button><button class="go" style="background:#fff" id="pl-back">返回</button></div>`;
+}
+function closePlayer(){clearInterval(timer);S.run=false;MUS.stop();try{speechSynthesis.cancel()}catch(e){}try{wake&&wake.release()}catch(e){}wake=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}$('#player').hidden=true;document.body.style.overflow='';render()}
+
+// ---------- 导航与事件 ----------
+let view='plans';
+function render(){renderPlans();if(view==='lib')renderLib();if(view==='custom')renderCustom();if(view==='log')renderLog()}
+function go(v){view=v;$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);store.set('view',v);render();scrollTo(0,0)}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b){if(ev.target.id==='sheet')closeSheet();return}
+  const d=b.dataset;
+  if(d.v)go(d.v);
+  else if(d.open)openPlan(d.open);
+  else if(d.start){const p=getPlan(d.start);if(p)startPlan(p)}
+  else if(d.close!==undefined)closeSheet();
+  else if(d.tune&&sheetPlan){const p=getPlan(sheetPlan),t=tune[sheetPlan]||(tune[sheetPlan]={});t[d.tune]=clamp(d.tune,p[d.tune]+ +d.d);store.set('tune',tune);openPlan(sheetPlan);renderPlans()}
+  else if(d.reset){delete tune[d.reset];store.set('tune',tune);openPlan(d.reset);renderPlans()}
+  else if(d.del){mine=mine.filter(p=>p.id!==d.del);delete tune[d.del];store.set('mine',mine);store.set('tune',tune);closeSheet();renderPlans()}
+  else if(d.cat){cat=d.cat;renderLib()}
+  else if(d.exOpen)openEx(d.exOpen);
+  else if(d.single)startPlan({id:'single',name:E[d.single].n+' · 单练',ids:[d.single],work:60,rest:0,rounds:1});
+  else if(d.add){C.ids.push(d.add);if(!$('#sheet').hidden){closeSheet();go('custom')}else renderCustom();$('#c-msg').textContent='已加入：'+E[d.add].n}
+  else if(d.mv){const i=+d.mv,j=i+ +d.d;if(j>=0&&j<C.ids.length){[C.ids[i],C.ids[j]]=[C.ids[j],C.ids[i]];renderCustom()}}
+  else if(d.rm){C.ids.splice(+d.rm,1);renderCustom()}
+  else if(d.ct){C[d.ct]=clamp(d.ct,C[d.ct]+ +d.d);renderCustom()}
+  else if(d.goal){goal=Math.min(7,Math.max(1,goal+ +d.goal));store.set('goal',goal);renderLog()}
+  else if(d.dl){logs.splice(+d.dl,1);store.set('log',logs);renderLog()}
+});
+$('#c-name').addEventListener('input',e=>{C.name=e.target.value||'我的训练';store.set('draft',C)});
+$('#c-start').onclick=()=>{if(!C.ids.length){$('#c-msg').textContent='先加入至少一个动作';return}startPlan({...C,id:'draft',name:C.name})};
+$('#c-save').onclick=()=>{if(!C.ids.length){$('#c-msg').textContent='先加入至少一个动作';return}const id='m'+Date.now();mine.unshift({id,mine:true,name:C.name,desc:C.ids.map(i=>E[i].n).join(' · '),ids:[...C.ids],work:C.work,rest:C.rest,rounds:C.rounds});store.set('mine',mine);$('#c-msg').textContent='已保存到训练计划';renderPlans()};
+$('#c-clear').onclick=()=>{C.ids=[];renderCustom();$('#c-msg').textContent=''};
+$('#pl-play').onclick=()=>setPlay(!S.run);
+$('#pl-next-b').onclick=()=>{if(S.i<S.st.length-1)enter(S.i+1);else finish(false)};
+$('#pl-prev').onclick=()=>{const st=S.st[S.i];if(st.sec-S.left>3||S.i===0)enter(S.i);else enter(S.i-1)};
+$('#pl-end').onclick=()=>{if(!$('#pl-done').hidden)return closePlayer();finish(true)};
+$('#pl-mus').onclick=e=>{const s=MUS.cycle();e.currentTarget.textContent='音乐·'+s;e.currentTarget.setAttribute('aria-pressed',MUS.on);if(MUS.on&&!MUS.run&&S.run)MUS.start()};
+$('#pl-voice').onclick=e=>{voiceOn=!voiceOn;store.set('voice',voiceOn);e.currentTarget.setAttribute('aria-pressed',voiceOn);if(!voiceOn)try{speechSynthesis.cancel()}catch(x){}};
+$('#pl-xr').onclick=e=>{R3.setXray(!R3.xray);e.currentTarget.setAttribute('aria-pressed',R3.xray)};
+$('#pl-fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#player').requestFullscreen()}catch(e){$('#pl-fs').textContent='不支持全屏'}};
+$('#pl-done').addEventListener('click',e=>{if(e.target.id==='pl-again')startPlan(S.p);if(e.target.id==='pl-back')closePlayer()});
+document.addEventListener('keydown',e=>{if($('#player').hidden){if(e.key==='Escape')closeSheet();return}if(e.key===' '){e.preventDefault();setPlay(!S.run)}if(e.key==='ArrowRight')$('#pl-next-b').click();if(e.key==='ArrowLeft')$('#pl-prev').click();if(e.key==='Escape')$('#pl-end').click()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#player').hidden)lock()});
+try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+go(['plans','lib','custom','log'].includes(store.get('view','plans'))?store.get('view','plans'):'plans');
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
