@@ -99,6 +99,10 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
 .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}
 .mini div{background:var(--soft);border-radius:12px;padding:6px;text-align:center;font-size:12px}.mini .fb{height:56px}
 @media(max-width:600px){.sheet{align-items:flex-end;padding:0}.sheet>div{border-radius:24px 24px 0 0}.bigfig{padding:12px 18%}}
+/* ease */
+.ease{background:#d8f5ec;color:#0d5c4a;box-shadow:0 3px 0 #9ad9c4;padding:0 14px;font-family:"ZCOOL KuaiLe",sans-serif;font-size:16px}
+.segi{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:999px;margin-top:10px;width:max-content;max-width:100%}.segi button{padding:0 18px;border-radius:999px;font-weight:700;color:var(--mute);min-height:40px}.segi button[aria-pressed=true]{background:#2ec4a6;color:#fff;box-shadow:0 3px 0 #1f9c83}
+.tb.tired{background:#2ec4a6;color:#fff;font-weight:700;box-shadow:0 3px 0 #1f9c83}
 /* sound panel */
 .sndp{position:absolute;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:14px;z-index:3}
 .sndp>div{background:#fff;border-radius:22px;padding:20px;width:min(440px,100%);max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:12px}
@@ -195,6 +199,7 @@ nav{background:var(--card);border:2px solid var(--line)}nav button[aria-current=
 <body>
 <header class="top">
   <div class="brand"><span id="brandm"></span>居家<b>练</b></div>
+  <button class="stars ease" id="ease" aria-label="训练强度"></button>
   <button class="stars" id="stars" data-v="log" aria-label="我的星星"></button>
   <nav id="tabs">
     <button data-v="plans" aria-current="true">训练计划</button>
@@ -252,7 +257,7 @@ nav{background:var(--card);border:2px solid var(--line)}nav button[aria-current=
   <div class="pl-top">
     <button class="tb" id="pl-end" aria-label="结束">✕</button>
     <div class="t"><span id="pl-idx"></span><b id="pl-name"></b></div>
-    <button class="tb" id="pl-xr" aria-pressed="false">透视</button><button class="tb" id="pl-snd">声音</button><button class="tb" id="pl-fs">全屏</button>
+    <button class="tb" id="pl-xr" aria-pressed="false">透视</button><button class="tb tired" id="pl-tired">歇一下</button><button class="tb" id="pl-snd">声音</button><button class="tb" id="pl-fs">全屏</button>
   </div>
   <div class="pl-seg" id="pl-seg"></div>
   <div class="pl-main" id="pl-main">
@@ -626,18 +631,24 @@ function frame(t){
   for(const s of document.querySelectorAll('svg[data-ex]')){
     if(!s.getClientRects().length) continue;
     const e=E[s.dataset.ex];if(!e)continue;
-    let k=(s.dataset.still||reduce.matches)?(e.sp<.3?0:1):(1-Math.cos(t/1000*e.sp*Math.PI*2))/2;
+    let k=(s.dataset.still||reduce.matches)?(e.sp<.3?0:1):(1-Math.cos(t/1000*spOf(e)*Math.PI*2))/2;
     const [A,B]=e.p;pose(s,A.map((a,i)=>a+(B[i]-a)*k),e);
   }
-  const b=R3.cur;if(R3.ok&&b&&b.isConnected&&b.getClientRects().length&&R3.e){const e=R3.e,pst=b.id==='pl-fig'&&S.st&&S.st[S.i],tt=pst&&pst.t==='work'?(pst.sec-S.left)*1000:t;const k=(reduce.matches)?(e.sp<.3?0:1):(1-Math.cos(tt/1000*e.sp*Math.PI*2))/2;const [A,B]=e.p;R3.hiM.emissiveIntensity=.12+.12*Math.sin(t/260);R3.uP.value=.5+.5*Math.sin(t/260);R3.pose(A.map((a,i)=>a+(B[i]-a)*k),t)}
+  const b=R3.cur;if(R3.ok&&b&&b.isConnected&&b.getClientRects().length&&R3.e){const e=R3.e,pst=b.id==='pl-fig'&&S.st&&S.st[S.i],tt=pst&&pst.t==='work'?(pst.sec-S.left)*1000:t;const k=(reduce.matches)?(e.sp<.3?0:1):(1-Math.cos(tt/1000*spOf(e)*Math.PI*2))/2;const [A,B]=e.p;R3.hiM.emissiveIntensity=.12+.12*Math.sin(t/260);R3.uP.value=.5+.5*Math.sin(t/260);R3.pose(A.map((a,i)=>a+(B[i]-a)*k),t)}
   requestAnimationFrame(frame);
 }
 
 // ---------- 工具 ----------
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const LVS=[{k:'轻松',w:.7,r:1.6,rmin:20,t:.6,rd:-1,d:'节奏慢、休息长、难动作换简单的'},{k:'标准',w:1,r:1,rmin:10,t:.8,rd:0,d:'按计划原样练'},{k:'挑战',w:1.15,r:.8,rmin:0,t:1,rd:0,d:'节奏快、休息短'}];
+let INT=store.get('int',0);const LVx=()=>LVS[INT];
+const SWAP={burpee:'squat',mountain:'birddog',pushup:'bridge'};
+const r5=x=>Math.max(5,Math.round(x/5)*5);
+function eff(p){const L=LVx();return {...p,work:Math.max(15,r5(p.work*L.w)),rest:Math.max(L.rmin,r5(p.rest*L.r)),rounds:Math.max(1,p.rounds+L.rd),ids:INT===0?p.ids.map(i=>SWAP[i]||i):p.ids}}
+const spOf=e=>e.sp<.3?e.sp:e.sp*LVx().t;
 function steps(p){
-  const st=[{t:'prep',sec:10,ex:p.ids[0]}],n=p.ids.length;
+  p=eff(p);const st=[{t:'prep',sec:10,ex:p.ids[0]}],n=p.ids.length;
   for(let r=0;r<p.rounds;r++)for(let i=0;i<n;i++){
     st.push({t:'work',sec:p.work,ex:p.ids[i],r,i});
     const last=r===p.rounds-1&&i===n-1;
@@ -656,20 +667,22 @@ function renderPlans(){
   const doneToday=logs.filter(l=>l.d===today).reduce((a,l)=>a+l.min,0);
   const rec=PLANS[(new Date().getDay()+(doneToday?1:0))%PLANS.length];
   const rp=getPlan(rec.id);
-  $('#hero').innerHTML=`<div class="today"><div><div class="tag">${doneToday?`今天已练 ${doneToday} 分钟，再来一组？`:'今日推荐'}</div><h1>${esc(rp.name)}</h1><div class="meta">约 ${mins(rp)} 分钟 · ${rp.ids.length} 个动作 × ${rp.rounds} 轮</div><button class="go" data-start="${rp.id}">开始跟练</button> <button class="go" style="background:#ffffff26;color:#fff;box-shadow:none" data-open="${rp.id}">看详情</button></div><div class="figbox v3" id="hero3" data-id="${rp.ids[0]}"></div></div>
+  $('#hero').innerHTML=`<div class="today"><div><div class="tag">${doneToday?`今天已练 ${doneToday} 分钟，再来一组？`:'今日推荐'}</div><h1>${esc(rp.name)}</h1><div class="meta">约 ${mins(rp)} 分钟 · ${rp.ids.length} 个动作 × ${eff(rp).rounds} 轮</div><button class="go" data-start="${rp.id}">开始跟练</button> <button class="go" style="background:#ffffff26;color:#fff;box-shadow:none" data-open="${rp.id}">看详情</button></div><div class="figbox v3" id="hero3" data-id="${rp.ids[0]}"></div></div>
   <div class="week"><div class="greet">${mascot('happy')}<div class="bubble">${GREET()}</div></div><div style="display:flex;justify-content:space-between;align-items:baseline"><b>本周</b><span class="small mute">目标 ${goal} 次</span></div>
   <div class="wk">${wd.map((d,i)=>{const k=ymd(d),on=logs.some(l=>l.d===k);return `<div class="${on?'on':''} ${k===today?'td':''}"><span>${'一二三四五六日'[i]}</span><i>${d.getDate()}</i></div>`}).join('')}</div>
   <div class="stats"><div class="stat"><div class="num">${new Set(wl.map(l=>l.d)).size}</div><span>练习天数</span></div><div class="stat"><div class="num">${wl.reduce((a,l)=>a+l.min,0)}</div><span>本周分钟</span></div><div class="stat"><div class="num">${streak()}</div><span>连续天数</span></div></div></div>`;
-  $('#plans').innerHTML=allPlans().map((x,pi)=>{const p=getPlan(x.id);return `<button class="card" style="--pc:${['#ffe1d6','#fff1c2','#d9f0ff','#e8e0ff','#d8f5ec','#ffe0ef','#e9f5d0'][pi%7]}" data-open="${esc(p.id)}"><div class="strip">${p.ids.slice(0,4).map(i=>`<div>${fig(i)}</div>`).join('')}</div><h3>${esc(p.name)}${p.mine?'<span class="mine">我的</span>':''}</h3><p>${esc(p.desc||'')}</p><div class="pill"><span><b class="num" style="font-size:18px">${mins(p)}</b> 分钟</span><span>${p.ids.length} 个动作 × ${p.rounds} 轮</span>${p.lvl?`<span class="lvl">${lvl(p.lvl)}</span>`:''}</div></button>`}).join('');
+  $('#plans').innerHTML=allPlans().map((x,pi)=>{const p=getPlan(x.id);return `<button class="card" style="--pc:${['#ffe1d6','#fff1c2','#d9f0ff','#e8e0ff','#d8f5ec','#ffe0ef','#e9f5d0'][pi%7]}" data-open="${esc(p.id)}"><div class="strip">${p.ids.slice(0,4).map(i=>`<div>${fig(i)}</div>`).join('')}</div><h3>${esc(p.name)}${p.mine?'<span class="mine">我的</span>':''}</h3><p>${esc(p.desc||'')}</p><div class="pill"><span><b class="num" style="font-size:18px">${mins(p)}</b> 分钟</span><span>${p.ids.length} 个动作 × ${eff(p).rounds} 轮</span>${p.lvl?`<span class="lvl">${lvl(p.lvl)}</span>`:''}</div></button>`}).join('');
   heroMount();
 }
 function openPlan(id){
   const p=getPlan(id);if(!p)return;
   const row=(k,label,unit,step)=>`<div class="step"><span>${label}</span><span class="ctl"><button class="ib" data-tune="${k}" data-d="${-step}">−</button><span class="num">${p[k]}${unit}</span><button class="ib" data-tune="${k}" data-d="${step}">+</button></span></div>`;
-  sheet(`<button class="x" data-close aria-label="关闭">×</button><h2>${esc(p.name)}</h2><p class="mute" style="margin:0">${esc(p.desc||'')}</p>
-  ${planMap(p)}<div class="mini">${p.ids.map((i,n)=>`<div><div class="fb">${fig(i)}</div>${n+1}. ${E[i].n}</div>`).join('')}</div>
-  ${row('work','每个动作','秒',5)}${row('rest','动作间休息','秒',5)}${row('rounds','轮数','',1)}
-  <div class="btns" style="align-items:center"><button class="go dark" data-start="${esc(p.id)}">开始 · 约 ${mins(p)} 分钟</button>${p.mine?`<button class="ghost" data-del="${esc(p.id)}">删除这个计划</button>`:''}${tune[id]?`<button class="ghost" data-reset="${esc(p.id)}">恢复默认</button>`:''}</div>`,id);
+  sheet(`<button class="x" data-close aria-label="关闭">×</button><h2>${esc(p.name)}</h2><div class="segi">${LVS.map((L,k)=>`<button data-int="${k}" aria-pressed="${k===INT}">${L.k}</button>`).join('')}</div><p class="small mute" style="margin:4px 0 0">${LVx().d}${INT===0&&p.ids.some(i=>SWAP[i])?'（'+p.ids.filter(i=>SWAP[i]).map(i=>E[i].n+'→'+E[SWAP[i]].n).join('，')+'）':''}</p>
+  <div class="btns" style="margin-top:10px"><button class="go dark" data-start="${esc(p.id)}">开始 · 约 ${mins(p)} 分钟</button></div>
+  <p class="mute" style="margin:10px 0 0">${esc(p.desc||'')}</p>
+  ${planMap(p)}<div class="mini">${eff(p).ids.map((i,n)=>`<div><div class="fb">${fig(i)}</div>${n+1}. ${E[i].n}</div>`).join('')}</div>
+  <p class="small mute" style="margin:8px 0 0">基础设置（会再按强度调整）</p>${row('work','每个动作','秒',5)}${row('rest','动作间休息','秒',5)}${row('rounds','轮数','',1)}
+  <div class="btns" style="align-items:center">${p.mine?`<button class="ghost" data-del="${esc(p.id)}">删除这个计划</button>`:''}${tune[id]?`<button class="ghost" data-reset="${esc(p.id)}">恢复默认</button>`:''}</div>`,id);
 }
 let sheetPlan=null;
 function sheet(html,pid){sheetPlan=pid||null;$('#sheet-in').innerHTML=html;$('#sheet').hidden=false}
@@ -777,7 +790,7 @@ function startPlan(p){
   closeSheet();
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   pickVoice();
-  Object.assign(S,{p,st:steps(p),i:0,left:0,run:true,active:0,total:0,last:performance.now(),half:false,said:-1});
+  Object.assign(S,{p:eff(p),src:p,st:steps(p),i:0,left:0,run:true,active:0,total:0,last:performance.now(),half:false,said:-1});
   S.total=S.st.reduce((a,s)=>a+s.sec,0);
   $('#player').hidden=false;$('#pl-main').hidden=false;$('#pl-ctrl').hidden=false;$('#pl-done').hidden=true;
   $('#pl-xr').setAttribute('aria-pressed',R3.xray);$('#pl-voice').setAttribute('aria-pressed',voiceOn);
@@ -788,6 +801,7 @@ function enter(i){
   const st=S.st[i],e=E[st.ex];S.i=i;S.left=st.sec;S.half=false;S.said=-1;S.rep=0;
   const n=S.p.ids.length,ix=st.t==='work'?st.i:S.p.ids.indexOf(st.ex);
   $('#player').dataset.ph=st.t;MUS.ph=st.t;
+  const tb=$('#pl-tired');tb.hidden=st.t==='prep';tb.textContent=st.t==='rest'?'再歇 15 秒':'太累了，歇一下';
   $('#pl-idx').textContent=`${ix+1}/${n}`;
   $('#pl-name').textContent=e.n;
   $('#pl-ph').innerHTML=(st.t==='prep'?'<b>准备</b> · 第一个动作 ':st.t==='rest'?'<b>休息</b> · 下一个动作 ':`<b>开始</b> · `)+nick(st.ex);
@@ -799,7 +813,7 @@ function enter(i){
   $('#pl-set').innerHTML=`${r+1}/${S.p.rounds}<small>组</small>`;
   const nx=S.st.slice(i+1).find(s=>s.t==='work');
   $('#pl-next').textContent=st.t==='work'&&nx?'接下来：'+E[nx.ex].n:'';
-  S.target=st.t==='work'&&e.sp>=.3?Math.max(1,Math.round(st.sec*e.sp)):0;
+  S.target=st.t==='work'&&e.sp>=.3?Math.max(1,Math.round(st.sec*spOf(e))):0;
   if(st.t==='prep')say('准备开始，第一个动作，'+e.n);
   else if(st.t==='work')say('开始，'+e.n+(S.target?`，目标 ${S.target} 次`:'，保持住'));
   else say(`休息 ${st.sec} 秒，下一个，${e.n}`);
@@ -810,7 +824,7 @@ function draw(){
   const st=S.st[S.i],el=st.sec-S.left,e=E[st.ex];
   $('#pl-time').textContent=mmss(Math.max(0,Math.ceil(S.left)));
   let pct,txt;
-  if(st.t==='work'&&S.target){const rep=Math.min(S.target,Math.floor(el*e.sp));pct=rep/S.target;txt=`${rep}/${S.target}<small>次</small>`;if(rep>S.rep){S.rep=rep;if(S.target>=6&&rep===S.target-3)cheer('最后三个！','cheer',1800);if(e.sp<=.6&&rep<S.target)say(String(rep))}}
+  if(st.t==='work'&&S.target){const rep=Math.min(S.target,Math.floor(el*spOf(e)));pct=rep/S.target;txt=`${rep}/${S.target}<small>次</small>`;if(rep>S.rep){S.rep=rep;if(S.target>=6&&rep===S.target-3)cheer('最后三个！','cheer',1800);if(spOf(e)<=.6&&rep<S.target)say(String(rep))}}
   else if(st.t==='work'){pct=el/st.sec;txt=`${Math.floor(el)}/${st.sec}<small>秒 · 保持</small>`}
   else{pct=el/st.sec;txt=st.t==='rest'?'休息中<small>调整呼吸</small>':'准备<small>马上开始</small>'}
   $('#pl-rbar').style.width=(100*pct).toFixed(1)+'%';$('#pl-reps').innerHTML=txt;
@@ -876,7 +890,7 @@ const earned=()=>BADGES.filter(b=>b[4]()).map(b=>b[0]);
 function badgeSvg(b){const [, t,,c]=b;let pts='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=i%2?40:46;pts+=`${(50+Math.cos(a)*r).toFixed(1)},${(50+Math.sin(a)*r).toFixed(1)} `}
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}" fill="${c}"/><circle cx="50" cy="50" r="33" fill="#fff" opacity=".95"/><circle cx="50" cy="50" r="28" fill="${c}"/><text x="50" y="${t.length>3?56:58}" text-anchor="middle" font-family="ZCOOL KuaiLe,Noto Sans SC" font-size="${t.length>3?15:19}" fill="#fff">${t}</text></svg>`}
 const badgeHtml=(b,on,isNew)=>`<div class="badge ${on?'':'off'} ${isNew?'new':''}">${badgeSvg(b)}<b>${b[1]}</b><span>${b[2]}</span></div>`;
-function renderKid(){const s=totalStars(),L=level(s);$('#stars').innerHTML=starSvg+`<span class="num">${s}</span>`;$('#brandm').innerHTML=mascot('happy');
+function renderKid(){$('#ease').textContent='强度·'+LVx().k;const s=totalStars(),L=level(s);$('#stars').innerHTML=starSvg+`<span class="num">${s}</span>`;$('#brandm').innerHTML=mascot('happy');
   const lc=$('#lvcard');if(lc){const pc=L.next?Math.round(100*(s-L.cur)/(L.next-L.cur)):100;lc.innerHTML=`${mascot(s?'cheer':'happy')}<div><span class="small">我的等级</span><b class="lv">${L.name}</b><div class="lvbar"><i style="width:${pc}%"></i></div><span class="small">${L.next?`已有 <b>${s}</b> 颗星，再攒 <b>${L.next-s}</b> 颗升级到「${LV[L.i+1][1]}」`:`已有 ${s} 颗星，最高等级啦！`}</span></div>`}
   const bd=$('#badges');if(bd){const e=earned();bd.innerHTML=BADGES.map(b=>badgeHtml(b,e.includes(b[0]))).join('')}}
 const GREET=()=>{const h=new Date().getHours();return h<9?'早上好！伸个懒腰，一起动起来吧！':h<12?'上午好！今天也要元气满满哦！':h<14?'吃完饭休息一下，等会儿再来动一动～':h<18?'下午好！来一组运动赶走瞌睡虫！':h<21?'晚上好！和家人一起练一练吧！':'快睡觉啦，做个放松拉伸再睡吧～'};
@@ -903,6 +917,7 @@ document.addEventListener('click',ev=>{
   else if(d.tune&&sheetPlan){const p=getPlan(sheetPlan),t=tune[sheetPlan]||(tune[sheetPlan]={});t[d.tune]=clamp(d.tune,p[d.tune]+ +d.d);store.set('tune',tune);openPlan(sheetPlan);renderPlans()}
   else if(d.reset){delete tune[d.reset];store.set('tune',tune);openPlan(d.reset);renderPlans()}
   else if(d.del){mine=mine.filter(p=>p.id!==d.del);delete tune[d.del];store.set('mine',mine);store.set('tune',tune);closeSheet();renderPlans()}
+  else if(d.int!==undefined){INT=+d.int;store.set('int',INT);if(sheetPlan)openPlan(sheetPlan);render()}
   else if(d.cat){cat=d.cat;renderLib()}
   else if(d.exOpen)openEx(d.exOpen);
   else if(d.single)startPlan({id:'single',name:E[d.single].n+' · 单练',ids:[d.single],work:60,rest:0,rounds:1});
@@ -924,6 +939,10 @@ $('#pl-end').onclick=()=>{if(!$('#pl-done').hidden)return closePlayer();finish(t
 $('#pl-mus').onclick=e=>{const s=MUS.cycle();e.currentTarget.textContent='音乐·'+s;e.currentTarget.setAttribute('aria-pressed',MUS.on);if(MUS.on&&!MUS.run&&S.run)MUS.start()};
 function sndUI(){pickVoice();const sel=$('#s-voice');sel.innerHTML=zhList.length?zhList.map((v,i)=>`<option value="${i}" ${zh===v?'selected':''}>${esc(v.name)}${BAD.test(v.name)?'（搞怪）':''}</option>`).join(''):'<option>未找到中文语音</option>';
   $('#s-vinfo').textContent=zh?zh.lang:'';[['rate','s-rate',v=>v.toFixed(2)+'×'],['mvol','s-mvol',v=>Math.round(v*100)+'%'],['beep','s-bvol',v=>Math.round(v*100)+'%']].forEach(([k,id,f])=>{$('#'+id).value=SND[k];$('#'+id+'-v').textContent=f(+SND[k])})}
+$('#ease').onclick=()=>{INT=(INT+1)%3;store.set('int',INT);render();if(sheetPlan)openPlan(sheetPlan)};
+$('#pl-tired').onclick=()=>{const st=S.st[S.i];if(!st)return;
+  if(st.t==='rest'){st.sec+=15;S.left+=15;S.said=-1;cheer('好的，再歇 15 秒～','happy',2200);say('好的，多休息一会儿');draw();return}
+  if(st.t==='work'){const nx=S.st.slice(S.i+1).find(s=>s.t==='work');S.st.splice(S.i+1,0,{t:'rest',sec:25,ex:nx?nx.ex:st.ex});S.total+=25;enter(S.i+1);cheer('没关系，歇一会儿再来！','happy',3000);say('没关系，休息一下，喝口水')}};
 $('#pl-snd').onclick=()=>{sndUI();$('#sndp').hidden=false};
 $('#s-close').onclick=()=>{$('#sndp').hidden=true};
 $('#s-voice').onchange=e=>{zh=zhList[+e.target.value]||zh;SND.vname=zh?zh.name:'';store.set('vname',SND.vname);$('#s-vinfo').textContent=zh?zh.lang:'';const o=voiceOn;voiceOn=true;say('你好，我们开始训练吧');voiceOn=o};
@@ -934,7 +953,7 @@ $('#s-bvol').oninput=e=>{SND.beep=+e.target.value;store.set('bvol',SND.beep);$('
 $('#pl-voice').onclick=e=>{voiceOn=!voiceOn;store.set('voice',voiceOn);e.currentTarget.setAttribute('aria-pressed',voiceOn);if(!voiceOn)try{speechSynthesis.cancel()}catch(x){}};
 $('#pl-xr').onclick=e=>{R3.setXray(!R3.xray);e.currentTarget.setAttribute('aria-pressed',R3.xray)};
 $('#pl-fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#player').requestFullscreen()}catch(e){$('#pl-fs').textContent='不支持全屏'}};
-$('#pl-done').addEventListener('click',e=>{if(e.target.id==='pl-again')startPlan(S.p);if(e.target.id==='pl-back')closePlayer()});
+$('#pl-done').addEventListener('click',e=>{if(e.target.id==='pl-again')startPlan(S.src);if(e.target.id==='pl-back')closePlayer()});
 document.addEventListener('keydown',e=>{if($('#player').hidden){if(e.key==='Escape')closeSheet();return}if(e.key===' '){e.preventDefault();setPlay(!S.run)}if(e.key==='ArrowRight')$('#pl-next-b').click();if(e.key==='ArrowLeft')$('#pl-prev').click();if(e.key==='Escape')$('#pl-end').click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#player').hidden)lock()});
 try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
