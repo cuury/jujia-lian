@@ -99,6 +99,13 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
 .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}
 .mini div{background:var(--soft);border-radius:12px;padding:6px;text-align:center;font-size:12px}.mini .fb{height:56px}
 @media(max-width:600px){.sheet{align-items:flex-end;padding:0}.sheet>div{border-radius:24px 24px 0 0}.bigfig{padding:12px 18%}}
+/* stick figure */
+.fs.stick polyline{fill:none;stroke:var(--ink);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+.fs.stick .far{opacity:.4}.fs.stick .hd{fill:var(--coral)}.fs.stick .gnd{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.fs.stick polyline.hm{stroke:#e0302a;stroke-width:5.6}.fs.stick polyline.hs{stroke:#f59a3c;stroke-width:5.2}.fs.stick .far.hm,.fs.stick .far.hs{opacity:.55}
+.today .fs.stick polyline{stroke:#fff}.today .fs.stick .hd{fill:var(--sun)}.today .fs.stick .gnd{stroke:#ffffff55}
+.player .fs.stick polyline{stroke:#2b2d36}.player .fs.stick polyline.hm{stroke:#e0302a}.player .fs.stick polyline.hs{stroke:#f59a3c}
+.pl-fig .fs.stick{padding:6% 14%}
 /* ease */
 .ease{background:#d8f5ec;color:#0d5c4a;box-shadow:0 3px 0 #9ad9c4;padding:0 14px;font-family:"ZCOOL KuaiLe",sans-serif;font-size:16px}
 .segi{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:999px;margin-top:10px;width:max-content;max-width:100%}.segi button{padding:0 18px;border-radius:999px;font-weight:700;color:var(--mute);min-height:40px}.segi button[aria-pressed=true]{background:#2ec4a6;color:#fff;box-shadow:0 3px 0 #1f9c83}
@@ -110,8 +117,8 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border
 .sndp input[type=range]{width:100%;accent-color:#2f9e44;height:32px}.sndp .sr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 /* 3D + muscles */
 .v3{position:relative;touch-action:none;cursor:grab}.v3 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-.tg{display:flex;flex-wrap:wrap;gap:6px;justify-content:inherit}.tg span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}.tg .m{background:#d8322a;color:#fff;font-weight:700}.tg .s{background:#ffd9d3;color:#8a1c12;font-weight:500}
-.bm{width:100%;height:auto;display:block}.bm .b{fill:var(--line)}.bm .bx{fill:var(--soft);stroke:var(--line);stroke-width:.6}.bm .m{fill:#d8322a}.bm .s{fill:#f5a397}.bm text{font-size:6px;fill:var(--mute);text-anchor:middle}
+.tg{display:flex;flex-wrap:wrap;gap:6px;justify-content:inherit}.tg span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}.tg .m{background:#d8322a;color:#fff;font-weight:700}.tg .s{background:#ffe2c2;color:#7a3d00;font-weight:500}
+.bm{width:100%;height:auto;display:block}.bm .b{fill:var(--line)}.bm .bx{fill:var(--soft);stroke:var(--line);stroke-width:.6}.bm .m{fill:#d8322a}.bm .s{fill:#f59a3c}.bm text{font-size:6px;fill:var(--mute);text-anchor:middle}
 .exd{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin:14px 0}.exd .v3{height:300px;background:var(--soft);border-radius:18px}.exd .side{display:flex;flex-direction:column;gap:10px;justify-content:center}
 .ex .tgx{font-size:13px;color:var(--coral);font-weight:500}
 @media(max-width:600px){.exd{grid-template-columns:1fr}.exd .v3{height:260px}.exd .bm{max-width:240px;margin:auto}}
@@ -257,11 +264,11 @@ nav{background:var(--card);border:2px solid var(--line)}nav button[aria-current=
   <div class="pl-top">
     <button class="tb" id="pl-end" aria-label="结束">✕</button>
     <div class="t"><span id="pl-idx"></span><b id="pl-name"></b></div>
-    <button class="tb" id="pl-xr" aria-pressed="false">透视</button><button class="tb tired" id="pl-tired">歇一下</button><button class="tb" id="pl-snd">声音</button><button class="tb" id="pl-fs">全屏</button>
+    <button class="tb" id="pl-xr" aria-pressed="false" hidden>透视</button><button class="tb tired" id="pl-tired">歇一下</button><button class="tb" id="pl-snd">声音</button><button class="tb" id="pl-fs">全屏</button>
   </div>
   <div class="pl-seg" id="pl-seg"></div>
   <div class="pl-main" id="pl-main">
-    <div class="pl-figwrap"><div class="pl-fig v3" id="pl-fig"></div><div class="cheer" id="pl-cheer" hidden></div><div class="pl-map" id="pl-map"></div><div class="hint">拖动可旋转 · 模型 Ray Body And Fur © ChamberSu1996 · CC BY 4.0</div></div>
+    <div class="pl-figwrap"><div class="pl-fig v3" id="pl-fig"></div><div class="cheer" id="pl-cheer" hidden></div><div class="pl-map" id="pl-map"></div></div>
     <div class="pl-info">
       <div class="ph" id="pl-ph"></div>
       <div class="tg" id="pl-tg"></div>
@@ -290,8 +297,6 @@ nav{background:var(--card);border:2px solid var(--line)}nav button[aria-current=
   </div></div>
 </div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"}}</script>
-<script type="module">import * as THREE from "three";import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";window.THREE=THREE;window.GLTFLoader=GLTFLoader;window.dispatchEvent(new Event("three-ready"));</script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -564,7 +569,7 @@ Object.assign(R3,{
   }
 });
 
-const show3D=(box,id)=>{box.dataset.ex3=id;if(R3.init())R3.mount(box,id);else{box.innerHTML=fig(id)}};
+const show3D=(box,id)=>{box.dataset.ex3=id;box.innerHTML=fig(id,'',box.id!=='hero3')};
 window.addEventListener('three-ready',()=>{const b=!$('#player').hidden?$('#pl-fig'):$('#ex3')||$('#hero3');if(b&&b.dataset.ex3)show3D(b,b.dataset.ex3)});
 
 const PLANS=[
@@ -585,53 +590,25 @@ const getPlan=id=>{const p=allPlans().find(x=>x.id===id);return p?{...p,...(tune
 
 // ---------- 运动女生插画 ----------
 const SK='#8aa0bb',SK2='#6c829c',HR='#8aa0bb',TOP='#7d93ae',LEG='#8aa0bb',LEG2='#6c829c';
-const fig=(id,cls='')=>`<svg class="fs ${cls}" viewBox="0 -8 100 106" data-ex="${id}" aria-hidden="true"><line class="gnd" x1="2" y1="94.6" x2="98" y2="94.6"/>
-<polyline data-k="lf" stroke="${LEG2}" stroke-width="6.4"/><line data-k="sf" stroke="${SK2}" stroke-width="4.4"/>
-<polyline data-k="af" stroke="${SK2}" stroke-width="3.9"/><circle data-k="hf" r="2.1" fill="${SK2}"/>
-<path data-k="pt" stroke="none"/>
-<path data-k="tb" fill="${LEG}" stroke="${LEG}" stroke-width="1.6"/><path data-k="tt" fill="${TOP}" stroke="${TOP}" stroke-width="1.6"/>
-<polyline data-k="ln" stroke="${LEG}" stroke-width="6.4"/><line data-k="sn" stroke="${SK}" stroke-width="4.4"/>
-<line data-k="nk" stroke="${SK}" stroke-width="3.4"/>
-<circle data-k="hr" r="6.4" fill="${HR}"/><circle data-k="fc" r="5.4" fill="${SK}"/>
-<circle data-k="e1" r="0"/><circle data-k="e2" r="0"/><circle data-k="ti" r="0"/>
-<polyline data-k="an" stroke="${SK}" stroke-width="3.9"/><circle data-k="hn" r="2.1" fill="${SK}"/></svg>`;
+const HLG={leg:['quad','ham','calf','glute'],arm:['arms','shoulder'],body:['core','back','chest','glute']};
+const hlc=(e,part,on)=>{if(!on||!e)return '';const g=HLG[part];return g.some(k=>e.m.includes(k))?'hm':g.some(k=>e.s.includes(k))?'hs':''};
+const fig=(id,cls='',hl=false)=>{const e=E[id];return `<svg class="fs stick ${cls}" viewBox="0 -8 100 106" data-ex="${id}" aria-hidden="true"><line class="gnd" x1="2" y1="94" x2="98" y2="94"/><polyline class="far ${hlc(e,'leg',hl)}"/><polyline class="far ${hlc(e,'arm',hl)}"/><polyline class="${hlc(e,'body',hl)}"/><polyline class="${hlc(e,'leg',hl)}"/><polyline class="${hlc(e,'arm',hl)}"/><circle class="hd" r="6.5"/></svg>`};
 const V={a:(p,q)=>[p[0]+q[0],p[1]+q[1]],s:(p,q)=>[p[0]-q[0],p[1]-q[1]],m:(p,k)=>[p[0]*k,p[1]*k],n:p=>{const l=Math.hypot(p[0],p[1])||1;return[p[0]/l,p[1]/l]}};
 const f1=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
-function pose(svg,q,e){
-  const r=svg._r||(svg._r=Object.fromEntries([...svg.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x])));
-  const at=(el,o)=>{for(const k in o)el.setAttribute(k,o[k])};
-  const [H,N,P,KF,FF,KN,FN,EF,HF,EN,HN]=[...Array(11)].map((_,i)=>[q[i*2],q[i*2+1]]);
-  const {a,s,m,n}=V,front=!!e.f;
-  const ax=n(s(P,N)),nx=[-ax[1],ax[0]],S=a(N,m(ax,2.4)),W=a(N,m(s(P,N),.6));
-  const [w1,w2,w3]=front?[5.4,3.9,5.6]:[4.3,3.4,4.6];
-  at(r.tt,{d:`M${f1(a(N,m(nx,w1)))}L${f1(a(W,m(nx,w2)))}L${f1(s(W,m(nx,w2)))}L${f1(s(N,m(nx,w1)))}Z`});
-  at(r.tb,{d:`M${f1(a(W,m(nx,w2)))}L${f1(a(P,m(nx,w3)))}L${f1(s(P,m(nx,w3)))}L${f1(s(W,m(nx,w2)))}Z`});
-  at(r.lf,{points:`${f1(P)} ${f1(KF)} ${f1(FF)}`});at(r.ln,{points:`${f1(P)} ${f1(KN)} ${f1(FN)}`});
-  const shoe=(K,F,el)=>{if(front){at(el,{x1:F[0]-1.6,y1:F[1]+.6,x2:F[0]+1.6,y2:F[1]+.6});return}const d=n(s(F,K)),sd=[d[1],-d[0]];const A=s(F,m(sd,1.2)),B=a(F,m(sd,3.2));at(el,{x1:A[0],y1:A[1],x2:B[0],y2:B[1]})};
-  shoe(KF,FF,r.sf);shoe(KN,FN,r.sn);
-  const sh=E=>{if(!front)return S;const d=s(E,N),sg=d[0]*nx[0]+d[1]*nx[1]>=0?1:-1;return a(a(N,m(nx,sg*(w1-1.2))),m(ax,1.6))};
-  at(r.af,{points:`${f1(sh(EF))} ${f1(EF)} ${f1(HF)}`});at(r.an,{points:`${f1(sh(EN))} ${f1(EN)} ${f1(HN)}`});
-  at(r.hf,{cx:HF[0],cy:HF[1]});at(r.hn,{cx:HN[0],cy:HN[1]});
-  const u=n(s(H,N));let fw=[-u[1],u[0]];if(e.fl)fw=m(fw,-1);
-  const NK=a(N,m(u,4.5));at(r.nk,{x1:N[0],y1:N[1],x2:NK[0],y2:NK[1]});
-  if(front){
-    const hr=a(H,m(u,1.9)),fc=s(H,m(u,.9)),p0=a(H,m(u,5)),c=a(a(H,m(fw,10)),m(u,3)),p1=s(a(H,m(fw,8.5)),m(u,7));
-    at(r.hr,{cx:hr[0],cy:hr[1],r:6.7});at(r.fc,{cx:fc[0],cy:fc[1],r:5.1});at(r.pt,{d:`M${f1(p0)}Q${f1(c)} ${f1(p1)}`});
-    const e1=s(a(fc,m(fw,2.1)),m(u,.2)),e2=s(s(fc,m(fw,2.1)),m(u,.2));at(r.e1,{cx:e1[0],cy:e1[1]});at(r.e2,{cx:e2[0],cy:e2[1]});
-    const ti=a(a(H,m(u,4.6)),m(fw,2.6));at(r.ti,{cx:ti[0],cy:ti[1]});
-  }else{
-    const hr=a(s(H,m(fw,1.2)),m(u,.6)),fc=s(a(H,m(fw,1)),m(u,.3)),p0=a(s(H,m(fw,4.6)),m(u,3)),c=a(s(H,m(fw,11)),m(u,2)),p1=s(s(H,m(fw,12)),m(u,4));
-    at(r.hr,{cx:hr[0],cy:hr[1],r:6.4});at(r.fc,{cx:fc[0],cy:fc[1],r:5.4});at(r.pt,{d:`M${f1(p0)}Q${f1(c)} ${f1(p1)}`});
-    const e1=a(a(H,m(fw,3.7)),m(u,.6));at(r.e1,{cx:e1[0],cy:e1[1]});
-    at(r.ti,{cx:p0[0],cy:p0[1]});
-  }
+function pose(svg,q){
+  const L=svg._L||(svg._L=svg.querySelectorAll('polyline')),hd=svg._h||(svg._h=svg.querySelector('circle'));
+  const P=i=>q[i*2].toFixed(1)+','+q[i*2+1].toFixed(1);
+  L[0].setAttribute('points',`${P(2)} ${P(3)} ${P(4)}`);L[1].setAttribute('points',`${P(1)} ${P(7)} ${P(8)}`);
+  L[2].setAttribute('points',`${P(1)} ${P(2)}`);L[3].setAttribute('points',`${P(2)} ${P(5)} ${P(6)}`);
+  L[4].setAttribute('points',`${P(1)} ${P(9)} ${P(10)}`);hd.setAttribute('cx',q[0]);hd.setAttribute('cy',q[1]);
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function frame(t){
   for(const s of document.querySelectorAll('svg[data-ex]')){
     if(!s.getClientRects().length) continue;
     const e=E[s.dataset.ex];if(!e)continue;
-    let k=(s.dataset.still||reduce.matches)?(e.sp<.3?0:1):(1-Math.cos(t/1000*spOf(e)*Math.PI*2))/2;
+    const pst=s.closest('#pl-fig')&&S.st&&S.st[S.i],tt=pst&&pst.t==='work'?(pst.sec-S.left)*1000:t;
+    let k=reduce.matches?(e.sp<.3?0:1):(1-Math.cos(tt/1000*spOf(e)*Math.PI*2))/2;
     const [A,B]=e.p;pose(s,A.map((a,i)=>a+(B[i]-a)*k),e);
   }
   const b=R3.cur;if(R3.ok&&b&&b.isConnected&&b.getClientRects().length&&R3.e){const e=R3.e,pst=b.id==='pl-fig'&&S.st&&S.st[S.i],tt=pst&&pst.t==='work'?(pst.sec-S.left)*1000:t;const k=(reduce.matches)?(e.sp<.3?0:1):(1-Math.cos(tt/1000*spOf(e)*Math.PI*2))/2;const [A,B]=e.p;R3.hiM.emissiveIntensity=.12+.12*Math.sin(t/260);R3.uP.value=.5+.5*Math.sin(t/260);R3.pose(A.map((a,i)=>a+(B[i]-a)*k),t)}
