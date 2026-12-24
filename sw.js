@@ -1,5 +1,5 @@
 // 联网时总是取最新版，断网时用上次的版本
-const C='jujia-v2',CORE=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='jujia-v3',CORE=['./','manifest.webmanifest','icon-192.png','icon-512.png',...['three.min.js','human.js','human.json','sprite.webp','skin.webp','cloth.webp','hair.webp','shoe.webp','eyes.webp','brow.webp','lash.webp'].map(f=>'human/'+f)];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('jujia-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="在家跟着火柴人练的健身页：语音带练、热身放松、星星和贴纸">
+<meta name="description" content="在家跟着真人示范练的健身页：语音带练、热身放松、星星和贴纸">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="居家练">
 <meta name="theme-color" content="#fff6e6" media="(prefers-color-scheme: light)">
@@ -15,8 +15,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 活泼、少话，三米外也看得清
-   IDEA: 贴纸本 + 训练计时牌，火柴人带着练
-   PICTURE: 每个动作一个循环示范的火柴人，练到的部位变红
+   IDEA: 贴纸本 + 训练计时牌，真人教练带着练
+   PICTURE: 每个动作一个循环示范的真人比例 3D 教练，练到的部位变红
    COLOUR and TYPE: 暖黄底、珊瑚橙、阳光黄、薄荷绿；ZCOOL KuaiLe 标题，Baloo 2 数字，系统中文正文
    LAYOUT: 手机底部标签栏，平板顶部标签；跟练全屏，横屏左右分、竖屏上下叠 */
 :root{color-scheme:light dark;--bg:light-dark(#fff6e6,#1a1924);--card:light-dark(#fff,#23222e);--ink:light-dark(#1b1c24,#f3efe8);--mute:light-dark(#6a6058,#aba7b4);--line:light-dark(#f1e3cc,#34323f);--soft:light-dark(#fff0d9,#2e2c3a);--edge:light-dark(#f3dfc0,#111018);--coral:#ff6a3d;--sun:#ffc93c;--mint:#14806a;--grape:light-dark(#7440e0,#b99bff);--main:#dd2f27;--sub:#f59a3c;
@@ -50,16 +50,15 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,2.6vw,30px) max(3vw,14px,
 .tog{display:inline-flex;align-items:center;gap:10px;padding:0 14px 0 8px;border-radius:999px;background:var(--soft);font-weight:600}.tog i{width:44px;height:26px;border-radius:99px;background:light-dark(#cdbfa9,#55525f);position:relative;flex:none}.tog i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.tog[aria-pressed=true] i{background:var(--mint)}.tog[aria-pressed=true] i:after{left:21px}
 .chips{display:flex;gap:8px;margin:10px 0 0;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.chip{flex:none;border:2px solid var(--line);background:var(--card);padding:0 16px;border-radius:999px;font-weight:500}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input[type=text],input[type=search],textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);min-height:46px}
-/* 火柴人 */
-.fs{display:block;width:100%;height:100%;overflow:visible;--lim:var(--ink)}
-.fs path,.fs line{fill:none;stroke:var(--lim);stroke-width:4.8;stroke-linecap:round;stroke-linejoin:round}.fs .far{opacity:.42}
-.fs .hd{fill:var(--coral)}.fs .gnd{stroke:var(--line);stroke-width:2}.fs .hm{stroke:var(--main);stroke-width:5.8}.fs .hs{stroke:var(--sub);stroke-width:5.4}.fs .far:has(.hm,.hs){opacity:.5}
-.fs .hip{fill:none}.fs .hip.hm{fill:var(--main);stroke:none}.fs .hip.hs{fill:var(--sub);stroke:none}.fs .hrt{fill:#ff3d55;stroke:#fff;stroke-width:1}
+/* 真人示范 */
+.spw{width:100%;height:100%;display:grid;place-items:center;container-type:size}.spr{aspect-ratio:200/176;width:min(100cqw,113.6cqh);background:url(human/sprite.webp) 0 var(--r)/200% 2600% no-repeat;animation:two 2.4s steps(1) infinite}
+@keyframes two{50%{background-position-x:100%}}
+.live{position:relative;width:100%;height:100%;cursor:grab}.live.on .spw{visibility:hidden}.pl-fig .live canvas{touch-action:none!important}
 /* 首页 */
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
-.today{background:linear-gradient(135deg,#f0622a,#e23a5c);color:#fff;border-radius:30px;box-shadow:0 8px 0 #b52b48;padding:clamp(18px,2.6vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:12px;align-items:center;min-height:290px}
-.today .fs{--lim:#fff}.today .fs .hd{fill:var(--sun)}.today .fs .gnd{stroke:#ffffff70}.today .figbox{height:clamp(150px,22vw,240px)}.today h1{margin:4px 0 8px}.today .meta{margin-bottom:16px}
-.today .go2{background:#0000002e;color:#fff;box-shadow:none}
+.today{background:linear-gradient(135deg,#ffc46b,#ff8a63);color:#3a1400;border-radius:30px;box-shadow:0 8px 0 #e0703f;padding:clamp(18px,2.6vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:12px;align-items:center;min-height:290px}
+.today .figbox{height:clamp(150px,22vw,240px)}.today h1{margin:4px 0 8px}.today .meta{margin-bottom:16px}
+.today .go2{background:#ffffff66;color:#3a1400;box-shadow:none}
 .week,.card,.ex,.panel{background:var(--card);border:3px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--edge)}
 .week{padding:18px;display:flex;flex-direction:column;gap:14px;justify-content:space-between}
 .greet{display:flex;align-items:flex-end;gap:12px}.greet .mascot{width:70px;height:76px;flex:none}
@@ -69,7 +68,7 @@ input[type=text],input[type=search],textarea,select{font:inherit;font-size:16px;
 .quick{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.quick .ghost{display:inline-flex;align-items:center;gap:8px;min-height:50px}.quick svg{width:24px;height:24px;fill:none;stroke:var(--coral);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
 .card{padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:4px;height:78px;margin-bottom:4px;background:var(--pc);border-radius:18px;padding:6px 8px}.strip .fs{--lim:#1b1c24;--line:#0002}.strip>div{overflow:hidden}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:4px;height:78px;margin-bottom:4px;background:var(--pc);border-radius:18px;padding:6px 8px}.strip>div{overflow:hidden}
 .card p{margin:0;color:var(--mute);font-size:15px;flex:1}.pill{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:14px;color:var(--mute)}.pill .num{font-size:20px;color:var(--ink)}.lvl{color:light-dark(#d1481d,#ff8a63);font-weight:600}.mine{font:600 13px var(--sys);background:var(--sun);color:#1b1c24;border-radius:8px;padding:2px 8px;margin-left:6px}
 /* 动作库 */
 .libh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -106,7 +105,7 @@ details{border-top:2px solid var(--line);margin-top:12px}summary{cursor:pointer;
 .tb{padding:0 14px;background:#fff;font-weight:600;font-size:15px;box-shadow:0 3px 0 #0000001a;flex:none}.tb.tired{background:var(--mint);color:#fff;box-shadow:0 3px 0 #0c5c4b}
 .pl-seg{display:flex;gap:3px;padding:4px 14px 0}.pl-seg i{flex:1;height:7px;border-radius:4px;background:#0000001a;overflow:hidden}.pl-seg i.wc{flex:.6}.pl-seg i b{display:block;height:100%;width:0;background:#3fae4a}.pl-seg i.d b{width:100%}.pl-seg i.k b{width:100%;background:#0003}
 .pl-main{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:22px;padding:12px 16px 16px;min-height:0}
-.pl-figwrap{position:relative;background:#fff;border-radius:28px;border:3px solid #ffe7b8;box-shadow:0 6px 0 #f0dcb4;min-height:0;overflow:hidden;cursor:pointer}.pl-fig{position:absolute;inset:5% 8%}.pl-map{position:absolute;left:10px;top:10px;width:clamp(80px,11vw,140px);pointer-events:none}
+.pl-figwrap{position:relative;background:#fff;border-radius:28px;border:3px solid #ffe7b8;box-shadow:0 6px 0 #f0dcb4;min-height:0;overflow:hidden;cursor:pointer}.pl-fig{position:absolute;inset:2% 1%}.pl-map{position:absolute;left:10px;top:10px;width:clamp(80px,11vw,140px);pointer-events:none}
 .paused{position:absolute;inset:0;background:#fffc;display:grid;place-items:center;font:400 44px var(--fun);z-index:3}
 .pl-info{display:flex;flex-direction:column;justify-content:center;gap:12px}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:10px}.trow .num{font-size:clamp(84px,13vw,170px);line-height:.95}.trow .set{text-align:right;font-weight:700;font-size:18px}.trow .set small{display:block;font-weight:500;font-size:15px;color:var(--mute)}
@@ -129,7 +128,7 @@ details{border-top:2px solid var(--line);margin-top:12px}summary{cursor:pointer;
 @media(orientation:portrait),(max-width:700px){.pl-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:10px 14px}.pl-info{gap:9px}.trow .num{font-size:clamp(76px,21vw,150px)}}
 @media(orientation:portrait) and (max-height:740px){.pl-info .tg,.pl-cue{display:none}}
 @media(orientation:landscape) and (max-height:500px){.pl-top{padding:6px 14px 2px}.pl-main{gap:16px;padding:8px 14px 10px;grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr)}.pl-info{gap:6px}.pl-info .tg,.pl-cue,.pl-next{display:none}.trow .num{font-size:84px}.reps{height:42px}.cb{width:52px;height:52px}.cb.play{width:66px;height:66px}.pl-map{width:74px}}
-@media(prefers-reduced-motion:reduce){.mascot,.cd{animation:none}.card,.go{transition:none}}
+@media(prefers-reduced-motion:reduce){.mascot,.cd,.spr{animation:none}.card,.go{transition:none}}
 </style>
 </head>
 <body>
@@ -152,12 +151,12 @@ details{border-top:2px solid var(--line);margin-top:12px}summary{cursor:pointer;
     <div class="grid" id="plans"></div>
   </section>
   <section id="v-lib" hidden>
-    <div class="libh"><h1>动作库</h1><div class="segi" id="libsrc"><button data-src="0">火柴人示范</button><button data-src="1">更多动作</button></div></div>
+    <div class="libh"><h1>动作库</h1><div class="segi" id="libsrc"><button data-src="0">真人示范</button><button data-src="1">更多动作</button></div></div>
     <div id="mkbar" hidden style="margin-top:12px"><input type="search" id="mkq" placeholder="搜动作或部位，例如 深蹲、肩部" aria-label="搜索动作"><div class="chips" id="mkdiff"></div><div class="chips" id="mkmus"></div></div>
     <div class="chips" id="cats"></div>
     <p class="small mute" id="libn"></p>
     <div class="lib" id="lib"></div>
-    <p class="small mute" id="mkcredit" hidden>动作数据来自 <a href="https://github.com/movekit-dev/exercise-database">MoveKit</a>（CC BY 4.0）。这些动作没有火柴人动画，点开后可以去 MoveKit 官网看 3D 示范。</p>
+    <p class="small mute" id="mkcredit" hidden>动作数据来自 <a href="https://github.com/movekit-dev/exercise-database">MoveKit</a>（CC BY 4.0）。这些动作没有真人动画，点开后可以去 MoveKit 官网看 3D 示范。</p>
   </section>
   <section id="v-custom" hidden>
     <h1>搭一套自己的训练</h1>
@@ -305,37 +304,24 @@ function mascot(mood='happy',cls=''){const u='m'+(mUid++),up=mood==='cheer';
   <ellipse cx="38" cy="78" rx="6" ry="3.5" fill="#ff4f6d" opacity=".5"/><ellipse cx="82" cy="78" rx="6" ry="3.5" fill="#ff4f6d" opacity=".5"/>
   ${mood==='wow'?'<ellipse cx="60" cy="82" rx="6" ry="7" fill="#7a1f12"/>':'<path d="M50 78 Q60 90 70 78 Z" fill="#7a1f12"/><path d="M54 82 Q60 87 66 82" fill="#ff8aa0"/>'}</svg>`}
 const starSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#fff6c4" stroke="#e09a00" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-// ---------- 火柴人 ----------
-const HL={t:['core','back','chest'],th:['quad','ham'],sn:['calf'],ar:['arms','shoulder'],hp:['glute']};
-const hc=(e,g,on)=>!on?'':HL[g].some(k=>e.m.includes(k))?'hm':HL[g].some(k=>e.s.includes(k))?'hs':'';
-const topOf=e=>e.top??(e.top=Math.min(e.wall?8:99,...(e.k||e.p).flatMap(q=>q.filter((_,i)=>i%2).map((y,i)=>y-(i?3:8))))-(e.b?4:0));
-function fig(id,hl){const e=E[id];if(!e)return '';if(e.mk)return `<div class="nofig">${bodyMap(e)}</div>`;
-  const c=g=>hc(e,g,hl);
-  return `<svg class="fs" viewBox="0 ${topOf(e)} 100 ${97-topOf(e)}" data-ex="${id}" role="img" aria-label="${e.n}示范"><line class="gnd" x1="2" y1="95" x2="98" y2="95"/>${e.wall?`<line class="gnd" x1="${e.wall}" y1="8" x2="${e.wall}" y2="95" style="stroke-width:3"/>`:''}<g class="far"><path class="${c('ar')}"/></g><g class="far"><path class="${c('sn')}"/><path class="${c('th')}"/></g><path class="${c('t')}"/><path class="${c('sn')}"/><path class="${c('th')}"/><circle class="hip ${c('hp')}" r="4.6"/><path class="${c('ar')}"/><circle class="hd" r="7"/>${hl&&e.m.includes('cardio')?'<path class="hrt" d="M0 4C-6-1-4-5-1.500-4.500Q0-4 0-2.500Q0-4 1.500-4.500C4-5 6-1 0 4Z"/>':''}</svg>`}
-const flip=(q,f)=>f?q.map((v,i)=>i%2?v:100-v):[...q.slice(0,6),...q.slice(10,14),...q.slice(6,10),...q.slice(18,22),...q.slice(14,18)];
-const mix=(A,B,k)=>A.map((a,i)=>a+(B[i]-a)*k);
-function poseAt(e,sec,second){const u=sec*spOf(e);
-  if(e.k){const n=e.k.length,v=u*n,i=Math.floor(v)%n,x=v-Math.floor(v);return [mix(e.k[i],e.k[(i+1)%n],e.f?x:(1-Math.cos(x*Math.PI))/2),0]}
-  const k=(1-Math.cos(u*Math.PI*2))/2,q=mix(e.p[0],e.p[1],k);
-  return [(e.alt&&Math.floor(u)%2)||(e.uni&&second)?flip(q,e.f):q,e.b?e.b[0]+(e.b[1]-e.b[0])*k:0]}
-function pose(s,[q,b],t){
-  const L=s._p||(s._p=[...s.querySelectorAll('path:not(.hrt)')]),C=s._c||(s._c=s.querySelectorAll('circle')),n=v=>v.toFixed(1),P=i=>n(q[i*2])+' '+n(q[i*2+1]);
-  let nx=q[5]-q[3],ny=q[2]-q[4];const l=Math.hypot(nx,ny)||1;if(ny>0){nx=-nx;ny=-ny}
-  const up=b?`Q${n((q[2]+q[4])/2+nx/l*b*2)} ${n((q[3]+q[5])/2+ny/l*b*2)}`:'L';
-  L[0].setAttribute('d',`M${P(1)}L${P(7)}L${P(8)}`);L[1].setAttribute('d',`M${P(3)}L${P(4)}`);L[2].setAttribute('d',`M${P(2)}L${P(3)}`);
-  L[3].setAttribute('d',`M${P(0)}L${P(1)}${up} ${P(2)}`);L[4].setAttribute('d',`M${P(5)}L${P(6)}`);L[5].setAttribute('d',`M${P(2)}L${P(5)}`);L[6].setAttribute('d',`M${P(1)}L${P(9)}L${P(10)}`);
-  C[0].setAttribute('cx',n(q[4]));C[0].setAttribute('cy',n(q[5]));C[1].setAttribute('cx',n(q[0]));C[1].setAttribute('cy',n(q[1]));
-  const h=s._h===undefined?(s._h=s.querySelector('.hrt')):s._h;if(h)h.setAttribute('transform',`translate(${n(q[2]*.72+q[4]*.28)} ${n(q[3]*.72+q[5]*.28)}) scale(${(.85+.2*Math.max(0,Math.sin(t*9))).toFixed(2)})`)}
-// 只画当前看得见的火柴人
-let figs=[],dirty=true,lastScan=0,lastDraw=0;
-new MutationObserver(()=>dirty=true).observe(document.body,{childList:true,subtree:true});
-function frame(ms){requestAnimationFrame(frame);const inP=!$('#player').hidden;
-  if(!inP&&ms-lastDraw<32)return;lastDraw=ms;
-  if(dirty||ms-lastScan>300){lastScan=ms;const root=inP?$('#player'):!$('#sheet').hidden?$('#sheet'):$('main>section:not([hidden])');
-    const fresh=dirty;dirty=false;figs=[...root.querySelectorAll('svg[data-ex]')].filter(s=>{const r=s.getBoundingClientRect();return r.width&&r.bottom>-60&&r.top<innerHeight+60});
-    if(reduce.matches&&!inP){if(fresh)root.querySelectorAll('svg[data-ex]').forEach(s=>{const e=E[s.dataset.ex];pose(s,poseAt(e,e.k?0:.5/spOf(e)),0)});figs=[]}}
-  for(const s of figs){const e=E[s.dataset.ex],st=inP&&s.parentNode.id==='pl-fig'&&S.st&&S.st[S.i];
-    if(st&&st.t==='work'){const el=st.sec-S.left;pose(s,poseAt(e,el,el>st.sec/2),el)}else if(!st||S.run)pose(s,poseAt(e,ms/1000,(ms/1000)%8>4),ms/1000)}}
+// ---------- 真人示范 ----------
+// 小图用预渲染的两帧，大画面用实时 3D；3D 还没载入或不支持时先显示小图
+const SPR=Object.fromEntries(EX.map((e,i)=>[e.id,i]));
+const fig=id=>{const e=E[id];return !e?'':e.mk?`<div class="nofig">${bodyMap(e)}</div>`:`<div class="spw"><div class="spr" style="--r:${100*SPR[id]/(EX.length-1)}%" role="img" aria-label="${e.n}示范"></div></div>`};
+const live=(id,hl)=>E[id].mk?fig(id):`<div class="live" data-live="${id}" data-hl="${hl?1:''}">${fig(id)}</div>`;
+let G3=0;
+const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function load3D(){if(G3)return;G3=1;try{await js('human/three.min.js');await js('human/human.js');await HM.build('human/','');HM.setup();G3=2}catch(e){G3=-1}}
+let lastDraw=0,held=0;
+function frame(ms){requestAnimationFrame(frame);if(G3!==2||document.hidden)return;const inP=!$('#player').hidden;
+  if(!inP&&ms-lastDraw<30)return;lastDraw=ms;
+  const root=inP?$('#player'):!$('#sheet').hidden?$('#sheet'):$('main>section:not([hidden])'),b=root&&root.querySelector('[data-live]');if(!b)return;
+  const R=b.getBoundingClientRect();if(!R.width||R.bottom<0||R.top>innerHeight)return;
+  const id=b.dataset.live,e=E[id];if(HM.box!==b||HM.cur!==id){HM.mount(b,e,!!b.dataset.hl);b.classList.add('on')}
+  const st=inP&&S.st&&S.st[S.i];let t=ms/1000,second=t%8>4;
+  if(st&&st.t==='work'){t=st.sec-S.left;second=t>st.sec/2}else if(st){if(S.run)held=t;else t=held;second=false}
+  if(reduce.matches&&!inP)t=.5/spOf(e);
+  const u=t*spOf(e);HM.draw(u,!!((e.alt&&Math.floor(u)%2)||(e.uni&&second)),ms/1000)}
 // ---------- 家庭成员 ----------
 const UC=['#d1481d','#2467c9','#7440e0','#14806a','#c92368','#8a5a00'];
 let users=store.get('users',[{id:'0',n:'我',c:0}]),me=store.get('me','0');if(!users.some(u=>u.id===me))me=users[0].id;
@@ -390,7 +376,7 @@ function recommend(){const h=new Date().getHours();if(h>=21||h<5)return 'night';
 const info=p=>{const e=eff(p);return `${e.ids.length} 个动作${e.rounds>1?` × ${e.rounds} 轮`:''}`};
 function renderPlans(){
   const today=ymd(new Date()),wd=weekDays(),wk=wd.map(ymd),wl=logs.filter(l=>wk.includes(l.d)),done=logs.filter(l=>l.d===today).reduce((a,l)=>a+l.min,0),p=getPlan(recommend()),days=new Set(wl.map(l=>l.d)).size;
-  $('#hero').innerHTML=`<div class="today"><div><b>${done?`今天已练 ${done} 分钟，还想动就来`:'现在适合练'}</b><h1>${esc(p.name)}</h1><div class="meta">约 ${mins(p)} 分钟 · ${info(p)}</div><div class="btns" style="margin:0"><button class="go w" data-start="${p.id}">开始跟练</button><button class="go go2" data-open="${p.id}">看详情</button></div></div><div class="figbox">${fig(eff(p).ids[0])}</div></div>
+  $('#hero').innerHTML=`<div class="today"><div><b>${done?`今天已练 ${done} 分钟，还想动就来`:'现在适合练'}</b><h1>${esc(p.name)}</h1><div class="meta">约 ${mins(p)} 分钟 · ${info(p)}</div><div class="btns" style="margin:0"><button class="go w" data-start="${p.id}">开始跟练</button><button class="go go2" data-open="${p.id}">看详情</button></div></div><div class="figbox">${live(eff(p).ids[0])}</div></div>
   <div class="week"><div class="greet">${mascot('happy')}<div class="bubble">${days>=goal?`本周目标 ${goal} 天达成啦，太厉害了！`:GREET()}</div></div>
   <div class="wk">${wd.map((d,i)=>{const k=ymd(d);return `<div class="${logs.some(l=>l.d===k)?'on':''} ${k===today?'td':''}">${'一二三四五六日'[i]}<i>${d.getDate()}</i></div>`}).join('')}</div>
   <div class="stats"><div class="stat"><div class="num">${days}/${goal}</div><span>本周天数</span></div><div class="stat"><div class="num">${wl.reduce((a,l)=>a+l.min,0)}</div><span>本周分钟</span></div><div class="stat"><div class="num">${streak()}</div><span>连续天数</span></div></div></div>`;
@@ -417,15 +403,15 @@ const chips=(arr,cur,attr)=>arr.map(([v,t])=>`<button class="chip" aria-pressed=
 function renderLib(){
   $$('#libsrc button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.src===libSrc));$('#mkbar').hidden=$('#mkcredit').hidden=!libSrc;
   $('#cats').innerHTML=chips(CATS.filter(c=>!libSrc||c!=='热身').map(c=>[c,c]),cat,'data-cat');
-  if(!libSrc){const L=EX.filter(e=>cat==='全部'||e.c===cat);$('#libn').textContent=`${L.length} 个动作`;$('#lib').innerHTML=L.map(e=>`<button class="ex" data-exo="${e.id}"><div class="fb">${fig(e.id,1)}</div><b>${e.n}</b>${nick(e.id)}<span class="tgx">${e.m.map(k=>MU[k]).join(' · ')}</span></button>`).join('');return}
+  if(!libSrc){const L=EX.filter(e=>cat==='全部'||e.c===cat);$('#libn').textContent=`${L.length} 个动作`;$('#lib').innerHTML=L.map(e=>`<button class="ex" data-exo="${e.id}"><div class="fb">${fig(e.id)}</div><b>${e.n}</b>${nick(e.id)}<span class="tgx">${e.m.map(k=>MU[k]).join(' · ')}</span></button>`).join('');return}
   $('#mkdiff').innerHTML=chips([[-1,'全部难度'],...DIFF.map((d,i)=>[i,d])],mkDiff,'data-mkd');$('#mkmus').innerHTML=chips([['','全部部位'],...Object.entries(MU)],mkMus,'data-mkm');
   const q=mkQ.trim().toLowerCase(),L=MKX.filter(e=>(cat==='全部'||e.c===cat)&&(mkDiff<0||e.mk.diff===mkDiff)&&(!mkMus||e.m.includes(mkMus)||e.s.includes(mkMus))&&(!q||(e.n+e.mk.en+e.cue+e.m.map(k=>MU[k]).join('')).toLowerCase().includes(q)));
   $('#libn').textContent=L.length?`${L.length} 个动作`:'没有符合条件的动作，换个筛选试试。';
   $('#lib').innerHTML=L.map(e=>`<button class="ex" data-exo="${e.id}"><div class="fb">${fig(e.id)}</div><b>${esc(e.n)}</b><span class="tgx"><i class="dif d${e.mk.diff}">${DIFF[e.mk.diff]}</i> ${e.m.map(k=>MU[k]).join(' · ')}</span></button>`).join('')}
 function openEx(id){const e=E[id],mk=e.mk;
   sheet(esc(e.n),`<button class="go" data-single="${id}">练 1 分钟</button>`,`<span class="mute">${mk?`${esc(mk.en)} · ${DIFF[mk.diff]} · `:''}${e.c}${mk&&mk.eq?' · 需要'+esc(mk.eq):''}${(mk&&mk.uni)||e.uni?' · 一半时间后换边':''}</span> ${nick(id)}
-  ${mk?`<div class="exd">${bodyMap(e)}<div class="tg">${tags(e)}</div></div>`:`<div class="exd"><div class="fb">${fig(id,1)}</div><div>${bodyMap(e)}<div class="tg" style="margin-top:8px">${tags(e)}</div></div></div>`}<p>${esc(e.cue)}</p>
-  <div class="btns">${mk?`<a class="ghost" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none" href="${mk.url}" target="_blank" rel="noopener">看 3D 示范</a>`:''}<button class="ghost" data-add="${id}">加入自定义</button></div>`)}
+  ${mk?`<div class="exd">${bodyMap(e)}<div class="tg">${tags(e)}</div></div>`:`<div class="exd"><div class="fb">${live(id,1)}</div><div>${bodyMap(e)}<div class="tg" style="margin-top:8px">${tags(e)}</div></div></div>`}<p>${esc(e.cue)}</p>
+  <div class="btns">${mk?`<a class="ghost" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none" href="${mk.url}" target="_blank" rel="noopener">看 3D 示范</a>`:'<span class="small mute">拖动人物可以转着看</span>'}<button class="ghost" data-add="${id}">加入自定义</button></div>`)}
 // ---------- 自定义 ----------
 let C={name:'我的训练',ids:[],work:40,rest:15,rounds:2,...store.get('draft',{})};C.ids=(C.ids||[]).filter(i=>E[i]);
 const clamp=(k,v)=>k==='rounds'?Math.min(10,Math.max(1,v)):k==='rest'?Math.min(120,Math.max(5,v)):Math.min(300,Math.max(15,v));
@@ -552,7 +538,7 @@ function enter(i){const st=S.st[i],e=E[st.ex],work=st.t==='work';S.i=i;S.left=st
   const tb=$('#pl-tired');tb.hidden=st.t==='prep';tb.textContent=st.t==='rest'?'再歇 15 秒':'歇一下';
   $('#pl-name').textContent=e.n;$('#pl-idx').textContent=`${wi+1}/${S.works.length}`;
   $('#pl-set').innerHTML=`${st.t==='prep'?'准备':st.t==='rest'?'休息':cur.wc||(S.rounds>1?`第 ${cur.r+1} 轮`:'加油')}<small>${work&&S.rounds>1&&!cur.wc?`共 ${S.rounds} 轮`:''}</small>`;
-  $('#pl-fig').innerHTML=fig(st.ex,1);$('#pl-map').innerHTML=e.mk?'':bodyMap(e);$('#pl-tg').innerHTML=tags(e);
+  if($('#pl-fig').dataset.ex!==st.ex||!$('#pl-fig').firstChild){$('#pl-fig').dataset.ex=st.ex;$('#pl-fig').innerHTML=live(st.ex,1)}$('#pl-map').innerHTML=e.mk?'':bodyMap(e);$('#pl-tg').innerHTML=tags(e);
   $('#pl-cue').innerHTML=esc(e.cue)+(e.mk?` <a href="${e.mk.url}" target="_blank" rel="noopener">看 3D 示范</a>`:'');
   $('#pl-next').innerHTML=work?(nx?`<div>${fig(nx.ex)}</div>接下来：${esc(E[nx.ex].n)}`:'这是最后一个动作，冲呀！'):nick(st.ex)||'看清动作，准备开始';
   $$('#pl-seg i').forEach((s,k)=>{const w=S.works[k];s.classList.toggle('d',k<wi&&!!w.ok);s.classList.toggle('k',k<wi&&!w.ok);s.firstChild.style.width=''});
@@ -626,7 +612,7 @@ const BY={
     else{const nx=S.st.slice(S.i+1).find(s=>s.t==='work');if(!nx)return finish();S.st[S.i+1].t==='rest'?S.st[S.i+1].sec=Math.max(25,S.st[S.i+1].sec):S.st.splice(S.i+1,0,{t:'rest',sec:25,ex:nx.ex});enter(S.i+1);cheer('没关系，歇一会儿再来！','happy',3200);say('没关系，休息一下，喝口水')}},
   's-close':()=>{$('#sndp').hidden=true},'s-von':()=>{store.set('voice',voiceOn=!voiceOn);sndUI()},'s-test':()=>{audio();beep(660);say('开始，深蹲，十五次',false,true)}};
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');
-  if(!b){if(ev.target.id==='sheet')closeSheet();else if(ev.target.id==='sndp')$('#sndp').hidden=true;else if(ev.target.closest('#pl-wrap'))setPlay(!S.run);return}
+  if(!b){if(ev.target.id==='sheet')closeSheet();else if(ev.target.id==='sndp')$('#sndp').hidden=true;else if(ev.target.closest('#pl-wrap')&&!(G3===2&&HM.moved>8))setPlay(!S.run);return}
   if(BY[b.id])return BY[b.id]();for(const k in b.dataset)if(ACT[k])return ACT[k](b.dataset,b)});
 function sndUI(){pickVoice();$$('#s-mus button').forEach((b,i)=>b.setAttribute('aria-pressed',i===MUS.style));$('#s-von').setAttribute('aria-pressed',voiceOn);$('#s-voice').innerHTML=zhList.map((v,i)=>`<option value="${i}" ${v===zh?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>这台设备没有中文语音</option>';$('#s-rate').value=SND.rate;$('#s-mvol').value=SND.mvol;$('#s-bvol').value=SND.beep}
 $('#s-voice').onchange=e=>{zh=zhList[+e.target.value]||zh;SND.vname=zh?zh.name:'';store.set('vname',SND.vname);say('你好，我们开始训练吧',false,true)};
@@ -637,7 +623,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,sele
   else if(P&&$('#pl-done').hidden&&$('#pl-quit').hidden){if(e.key===' '){e.preventDefault();setPlay(!S.run)}else if(e.key==='ArrowRight')BY['pl-skip']();else if(e.key==='ArrowLeft')BY['pl-prev']()}});
 document.addEventListener('visibilitychange',()=>{if($('#player').hidden||!$('#pl-done').hidden)return;if(document.hidden)setPlay(false);else lock()});
 try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-$('#brandm').innerHTML=mascot('happy');go('plans');requestAnimationFrame(frame);
+$('#brandm').innerHTML=mascot('happy');go('plans');requestAnimationFrame(frame);setTimeout(load3D,300);
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
